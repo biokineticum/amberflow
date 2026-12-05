@@ -97,6 +97,21 @@ export const strings = {
     email: "E-mail",
     phone: "Telefon",
     social: "Profil",
+    legalNav: "Informacje",
+    legal: {
+      shipping: "Wysyłka",
+      returns: "Zwroty",
+      privacy: "Prywatność",
+      cookies: "Ustawienia cookies",
+    },
+    consent: {
+      label: "Zgoda na analitykę",
+      body: "Analityka włącza się dopiero po zgodzie: Google Analytics i Vercel Web Analytics. Nie używamy reklam Google. Wybór zostaje w tej przeglądarce.",
+      accept: "Akceptuję",
+      reject: "Tylko niezbędne",
+    },
+    showMap: "Pokaż mapę",
+    mapNote: "Mapa Google ładuje się dopiero na życzenie.",
     footerBlurb:
       "Galeria obrazów Weroniki Ambrożkiewicz-Mosler. Jawiszowice.",
     rights: "Wszystkie prawa zastrzeżone.",
@@ -255,6 +270,21 @@ export const strings = {
     email: "Email",
     phone: "Phone",
     social: "Profiles",
+    legalNav: "Information",
+    legal: {
+      shipping: "Shipping",
+      returns: "Returns",
+      privacy: "Privacy",
+      cookies: "Cookie settings",
+    },
+    consent: {
+      label: "Analytics consent",
+      body: "Analytics loads only after you agree: Google Analytics and Vercel Web Analytics. We do not use Google Ads. Your choice stays in this browser.",
+      accept: "Accept",
+      reject: "Essential only",
+    },
+    showMap: "Show the map",
+    mapNote: "The Google map loads only when you ask for it.",
     footerBlurb:
       "Gallery of paintings by Weronika Ambrożkiewicz-Mosler. Jawiszowice, Poland.",
     rights: "All rights reserved.",

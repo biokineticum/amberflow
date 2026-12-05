@@ -69,8 +69,10 @@ export function usePageMeta(meta) {
       const link = document.createElement("link");
       link.rel = "preload";
       link.as = "image";
-      link.href = meta.preload;
-      link.type = "image/avif";
+      link.href = meta.preload.href || meta.preload;
+      if (meta.preload.srcSet) link.setAttribute("imagesrcset", meta.preload.srcSet);
+      if (meta.preload.sizes) link.setAttribute("imagesizes", meta.preload.sizes);
+      link.type = meta.preload.type || "image/avif";
       link.setAttribute("fetchpriority", "high");
       link.dataset.seo = "lcp";
       document.head.appendChild(link);

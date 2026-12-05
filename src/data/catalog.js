@@ -72,10 +72,13 @@ export const contact = {
   email: "amberflow@proton.me",
   phone: "531 199 868",
   phoneHref: "tel:+48531199868",
-  address: "Jawiszowice, ul. Osiedle Paderewskiego 14",
+  streetAddress: "ul. Osiedle Paderewskiego 15/1",
+  postalCode: "32-626",
+  locality: "Jawiszowice",
+  country: "PL",
+  address: "ul. Osiedle Paderewskiego 15/1, 32-626 Jawiszowice",
   instagram: "https://www.instagram.com/amber1988flow/",
-  tiktok: "https://www.tiktok.com/@weraamberflow",
-  mapsQuery: "Osiedle Paderewskiego 14, Jawiszowice",
+  mapsQuery: "ul. Osiedle Paderewskiego 15/1, 32-626 Jawiszowice",
 };
 
 /** Wybór redakcyjny strony głównej — nie jest polem z ArtMajeur. */

@@ -2,7 +2,16 @@ import fs from "node:fs";
 import { artworks } from "../src/data/catalog.js";
 import { absoluteUrl, localizePath } from "../src/seo/paths.js";
 
-const paths = ["/", "/prace", "/o-artystce", "/kontakt", ...artworks.map((work) => `/prace/${work.slug}`)];
+const paths = [
+  "/",
+  "/prace",
+  "/o-artystce",
+  "/kontakt",
+  "/wysylka",
+  "/zwroty",
+  "/polityka-prywatnosci",
+  ...artworks.map((work) => `/prace/${work.slug}`),
+];
 
 const urls = paths.map((bare) => {
   const pl = absoluteUrl(localizePath(bare, "pl"));

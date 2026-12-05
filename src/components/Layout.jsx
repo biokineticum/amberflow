@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
-import { useI18n, useLocalePath } from "../i18n/useI18n.js";
+import { useConsent } from "../consent/useConsent.js";
 import { artist, contact } from "../data/catalog.js";
+import { useI18n, useLocalePath } from "../i18n/useI18n.js";
+import { localizePath, stripLocale } from "../seo/paths.js";
 
 const links = [
   { to: "/", key: "home", end: true },
@@ -12,19 +14,22 @@ const links = [
 ];
 
 function LangSwitch({ className = "" }) {
-  const { lang, setLang, t } = useI18n();
+  const { lang, t } = useI18n();
+  const location = useLocation();
+  const bare = stripLocale(location.pathname);
   return (
     <div className={`flex items-center gap-1 text-xs tracking-[0.14em] ${className}`} role="group" aria-label={t.langLabel}>
       {["pl", "en"].map((code) => (
-        <button
+        <Link
           key={code}
-          type="button"
-          onClick={() => setLang(code)}
+          to={`${localizePath(bare, code)}${location.search}${location.hash}`}
+          hrefLang={code}
+          lang={code}
+          aria-current={lang === code ? "page" : undefined}
           className={`px-2 py-1 uppercase ${lang === code ? "text-ink" : "text-muted hover:text-ink"}`}
-          aria-pressed={lang === code}
         >
           {code}
-        </button>
+        </Link>
       ))}
     </div>
   );
@@ -33,6 +38,7 @@ function LangSwitch({ className = "" }) {
 export default function Layout() {
   const { t } = useI18n();
   const lp = useLocalePath();
+  const { reopen } = useConsent();
   const location = useLocation();
   const [open, setOpen] = useState(false);
 
@@ -147,13 +153,16 @@ export default function Layout() {
             <a className="mt-2 block underline decoration-line underline-offset-4" href={contact.instagram} target="_blank" rel="noreferrer">
               Instagram
             </a>
-            <a className="mt-2 block underline decoration-line underline-offset-4" href={contact.tiktok} target="_blank" rel="noreferrer">
-              TikTok
-            </a>
           </div>
         </div>
         <div className="border-t border-line px-4 py-5 text-center text-xs text-muted">
-          © {new Date().getFullYear()} Biokineticum Dariusz Mosler. {t.rights}
+          <nav className="mb-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2" aria-label={t.legalNav}>
+            <Link to={lp("/wysylka")} className="hover:text-ink">{t.legal.shipping}</Link>
+            <Link to={lp("/zwroty")} className="hover:text-ink">{t.legal.returns}</Link>
+            <Link to={lp("/polityka-prywatnosci")} className="hover:text-ink">{t.legal.privacy}</Link>
+            <button type="button" className="hover:text-ink" onClick={reopen}>{t.legal.cookies}</button>
+          </nav>
+          <p>© {new Date().getFullYear()} Biokineticum Dariusz Mosler. {t.rights}</p>
         </div>
       </footer>
     </div>
