@@ -882,11 +882,14 @@ export function sortArtworks(list) {
 
 export function formatPrice(usd, lang) {
   if (usd == null) return null;
-  const formatted = new Intl.NumberFormat(lang === "pl" ? "pl-PL" : "en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(usd);
-  return `${formatted} USD`;
+  const negative = usd < 0;
+  const [whole, frac] = Math.abs(usd).toFixed(2).split(".");
+  const grouped = new Intl.NumberFormat(lang === "pl" ? "pl-PL" : "en-US", {
+    useGrouping: "always",
+    maximumFractionDigits: 0,
+  }).format(Number(whole));
+  const separator = lang === "pl" ? "," : ".";
+  return `${negative ? "-" : ""}${grouped}${separator}${frac} USD`;
 }
 
 export function formatDimensions(work, lang) {

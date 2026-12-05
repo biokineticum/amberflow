@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
-import { useI18n } from "../i18n/useI18n.js";
+import { useI18n, useLocalePath } from "../i18n/useI18n.js";
 import { artist, contact } from "../data/catalog.js";
 
 const links = [
@@ -32,6 +32,7 @@ function LangSwitch({ className = "" }) {
 
 export default function Layout() {
   const { t } = useI18n();
+  const lp = useLocalePath();
   const location = useLocation();
   const [open, setOpen] = useState(false);
 
@@ -53,11 +54,11 @@ export default function Layout() {
         href="#tresc"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:bg-ink focus:px-3 focus:py-2 focus:text-paper"
       >
-        {t.nav.works}
+        {t.skip}
       </a>
       <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur-sm">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <NavLink to="/" className="group flex items-baseline gap-2" end>
+          <NavLink to={lp("/")} className="group flex items-baseline gap-2" end>
             <span className="font-serif text-2xl tracking-tight">{t.brand}</span>
             <span className="hidden text-[0.68rem] uppercase tracking-[0.22em] text-muted sm:inline">
               {t.brandTag}
@@ -68,7 +69,7 @@ export default function Layout() {
             {links.map((link) => (
               <NavLink
                 key={link.to}
-                to={link.to}
+                to={lp(link.to)}
                 end={link.end}
                 className={({ isActive }) =>
                   `text-sm tracking-wide ${isActive ? "text-brass" : "text-ink/80 hover:text-ink"}`
@@ -98,7 +99,7 @@ export default function Layout() {
             {links.map((link) => (
               <NavLink
                 key={link.to}
-                to={link.to}
+                to={lp(link.to)}
                 end={link.end}
                 className={({ isActive }) =>
                   `block py-3 text-lg ${isActive ? "text-brass" : "text-ink"}`
@@ -120,6 +121,13 @@ export default function Layout() {
           <div>
             <p className="font-serif text-2xl">{t.brand}</p>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted">{t.footerBlurb}</p>
+            <nav className="mt-4 space-y-2 text-sm" aria-label={t.nav.home}>
+              {links.map((link) => (
+                <NavLink key={link.to} to={lp(link.to)} end={link.end} className="block text-muted hover:text-ink">
+                  {t.nav[link.key]}
+                </NavLink>
+              ))}
+            </nav>
           </div>
           <div className="text-sm">
             <p className="text-xs uppercase tracking-[0.18em] text-muted">{t.nav.contact}</p>

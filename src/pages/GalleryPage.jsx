@@ -1,22 +1,22 @@
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import ArtworkCard from "../components/ArtworkCard.jsx";
+import { PriceNote } from "../components/Price.jsx";
 import { artworks, sortArtworks, techniqueKeys, themeKeys } from "../data/catalog.js";
 import { useI18n } from "../i18n/useI18n.js";
+import { describePage } from "../seo/pages.js";
+import { usePageMeta } from "../seo/usePageMeta.js";
 
 const STATUSES = ["available", "inquiry", "sold"];
 
 export default function GalleryPage() {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
+  usePageMeta(describePage({ page: "gallery", lang }));
   const [params, setParams] = useSearchParams();
   const status = params.get("dostepnosc") || "";
   const technique = params.get("technika") || "";
   const theme = params.get("temat") || "";
   const query = params.get("q") || "";
-
-  useEffect(() => {
-    document.title = t.pageTitle.works;
-  }, [t]);
 
   const setParam = (key, value) => {
     const next = new URLSearchParams(params);
@@ -47,7 +47,7 @@ export default function GalleryPage() {
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
       <h1 className="font-serif text-5xl">{t.galleryTitle}</h1>
       <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink/80">{t.galleryLead}</p>
-      <p className="mt-3 max-w-2xl text-sm text-muted">{t.priceNote}</p>
+      <PriceNote lang={lang} className="mt-3 max-w-2xl text-sm leading-relaxed text-muted" />
 
       <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label={t.availability}>
         <FilterChip active={!status} onClick={() => setParam("dostepnosc", "")}>

@@ -1,24 +1,29 @@
 import { Link } from "react-router-dom";
-import { formatDimensions, formatPrice } from "../data/catalog.js";
-import { useI18n } from "../i18n/useI18n.js";
+import { formatDimensions } from "../data/catalog.js";
+import { useI18n, useLocalePath } from "../i18n/useI18n.js";
+import { artworkAlt } from "./artworkAlt.js";
+import ArtworkImage from "./ArtworkImage.jsx";
+import { PriceText } from "./Price.jsx";
 
-export default function ArtworkCard({ work }) {
+export default function ArtworkCard({ work, heading = "h2" }) {
   const { lang, t } = useI18n();
-  const price = formatPrice(work.priceUsd, lang);
+  const lp = useLocalePath();
+  const Title = heading;
 
   return (
     <article>
-      <Link to={`/prace/${work.slug}`} className="group block">
+      <Link to={lp(`/prace/${work.slug}`)} className="group block">
         <div className="bg-paper-deep">
-          <img
-            src={work.image}
-            alt={`${work.title}, ${work.year}`}
-            className="w-full transition duration-500 group-hover:opacity-95"
+          <ArtworkImage
+            work={work}
+            alt={artworkAlt(work, t.techniqueLabel[work.technique])}
+            sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
+            className="h-auto w-full transition duration-500 group-hover:opacity-95"
           />
         </div>
         <div className="mt-3 flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <h3 className="font-serif text-2xl leading-tight group-hover:text-brass">{work.title}</h3>
+            <Title className="font-serif text-2xl leading-tight group-hover:text-brass">{work.title}</Title>
             <p className="mt-1 text-sm text-muted">
               {work.year}
               <span className="px-1.5 text-line">·</span>
@@ -27,7 +32,7 @@ export default function ArtworkCard({ work }) {
             <p className="mt-0.5 text-xs text-muted">{formatDimensions(work, lang)}</p>
           </div>
           <div className="shrink-0 text-right">
-            <p className="text-sm">{price ?? t.askPrice}</p>
+            <p className="text-sm">{PriceText({ usd: work.priceUsd, lang, askLabel: t.askPrice })}</p>
             <p
               className={`mt-1 text-[0.68rem] uppercase tracking-[0.16em] ${
                 work.availability === "available"

@@ -1,35 +1,38 @@
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import ArtworkCard from "../components/ArtworkCard.jsx";
+import { artworkAlt } from "../components/artworkAlt.js";
+import ArtworkImage from "../components/ArtworkImage.jsx";
+import { PriceNote, PriceText } from "../components/Price.jsx";
 import {
   artist,
   artworkBySlugList,
   artworks,
   featuredSlugs,
-  formatPrice,
   getArtwork,
   heroSlug,
 } from "../data/catalog.js";
-import { useI18n } from "../i18n/useI18n.js";
+import { useI18n, useLocalePath } from "../i18n/useI18n.js";
+import { describePage } from "../seo/pages.js";
+import { usePageMeta } from "../seo/usePageMeta.js";
 
 export default function HomePage() {
   const { lang, t } = useI18n();
+  const lp = useLocalePath();
   const hero = getArtwork(heroSlug);
   const selected = artworkBySlugList(featuredSlugs).filter((work) => work.slug !== heroSlug);
   const availableCount = artworks.filter((work) => work.availability === "available").length;
-
-  useEffect(() => {
-    document.title = t.pageTitle.home;
-  }, [t]);
+  usePageMeta(describePage({ page: "home", lang }));
 
   return (
     <>
       <section className="border-b border-line">
         <div className="mx-auto grid max-w-6xl items-center lg:grid-cols-12">
           <div className="bg-[#ece7df] lg:col-span-7">
-            <img
-              src={hero.image}
-              alt={`${hero.title}, ${hero.year}`}
+            <ArtworkImage
+              work={hero}
+              priority
+              alt={artworkAlt(hero, t.techniqueLabel[hero.technique])}
+              sizes="(min-width: 1024px) 640px, 100vw"
               className="h-auto w-full"
             />
           </div>
@@ -45,21 +48,22 @@ export default function HomePage() {
                 {t.techniqueLabel[hero.technique]}
               </p>
               <p className="mt-3 text-sm">
-                {formatPrice(hero.priceUsd, lang)}
+                <PriceText usd={hero.priceUsd} lang={lang} askLabel={t.askPrice} />
                 <span className="ml-2 text-xs uppercase tracking-[0.14em] text-pine">
                   {t.availabilityLabel[hero.availability]}
                 </span>
               </p>
+              <PriceNote lang={lang} />
             </div>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
-                to={`/prace/${hero.slug}`}
+                to={lp(`/prace/${hero.slug}`)}
                 className="inline-flex h-12 items-center justify-center bg-ink px-5 text-sm tracking-wide text-paper"
               >
                 {t.viewWork}
               </Link>
               <Link
-                to="/prace"
+                to={lp("/prace")}
                 className="inline-flex h-12 items-center justify-center border border-ink px-5 text-sm tracking-wide"
               >
                 {t.viewWorks}
@@ -85,7 +89,7 @@ export default function HomePage() {
           ))}
         </div>
         <div className="mt-2">
-          <Link to="/prace?dostepnosc=available" className="text-sm underline decoration-line underline-offset-4">
+          <Link to={`${lp("/prace")}?dostepnosc=available`} className="text-sm underline decoration-line underline-offset-4">
             {t.seeAvailable}
           </Link>
         </div>
@@ -100,7 +104,7 @@ export default function HomePage() {
           <div>
             <h2 className="font-serif text-3xl">{t.aboutTeaserTitle}</h2>
             <p className="mt-4 leading-relaxed text-ink/80">{t.aboutTeaser}</p>
-            <Link to="/o-artystce" className="mt-6 inline-block text-sm underline decoration-line underline-offset-4">
+            <Link to={lp("/o-artystce")} className="mt-6 inline-block text-sm underline decoration-line underline-offset-4">
               {t.readBio}
             </Link>
           </div>

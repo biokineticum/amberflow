@@ -1,37 +1,37 @@
-import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import ArtworkCard from "../components/ArtworkCard.jsx";
+import { artworkAlt } from "../components/artworkAlt.js";
+import ArtworkImage from "../components/ArtworkImage.jsx";
+import { PriceNote, PriceText } from "../components/Price.jsx";
 import {
   artist,
   artworks,
   formatDimensions,
-  formatPrice,
   getArtwork,
 } from "../data/catalog.js";
-import { useI18n } from "../i18n/useI18n.js";
+import { useI18n, useLocalePath } from "../i18n/useI18n.js";
+import { describePage } from "../seo/pages.js";
+import { usePageMeta } from "../seo/usePageMeta.js";
 
 export default function ArtworkPage() {
   const { slug } = useParams();
   const { lang, t } = useI18n();
+  const lp = useLocalePath();
   const work = getArtwork(slug);
-
-  useEffect(() => {
-    document.title = work ? `${work.title} — AmberFlow` : t.pageTitle.missing;
-  }, [work, t]);
+  usePageMeta(describePage({ page: work ? "artwork" : "notfound", lang, work }));
 
   if (!work) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
         <h1 className="font-serif text-5xl">{t.notFoundTitle}</h1>
         <p className="mt-4 text-muted">{t.notFoundLead}</p>
-        <Link to="/prace" className="mt-8 inline-block text-sm underline underline-offset-4">
+        <Link to={lp("/prace")} className="mt-8 inline-block text-sm underline underline-offset-4">
           {t.backToGallery}
         </Link>
       </div>
     );
   }
 
-  const price = formatPrice(work.priceUsd, lang);
   const index = artworks.findIndex((item) => item.slug === work.slug);
   const nearby = [artworks[index - 1], artworks[index + 1]].filter(Boolean);
 
@@ -39,13 +39,19 @@ export default function ArtworkPage() {
     <article>
       <div className="border-b border-line bg-[#ece7df]">
         <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-          <Link to="/prace" className="text-sm text-muted underline-offset-4 hover:underline">
-            ← {t.backToGallery}
-          </Link>
+          <nav className="text-sm text-muted" aria-label="breadcrumb">
+            <Link to={lp("/")} className="hover:text-ink">{t.nav.home}</Link>
+            <span className="px-2" aria-hidden="true">/</span>
+            <Link to={lp("/prace")} className="hover:text-ink">{t.galleryTitle}</Link>
+            <span className="px-2" aria-hidden="true">/</span>
+            <span className="text-ink">{work.title}</span>
+          </nav>
           <div className="mt-4 flex justify-center">
-            <img
-              src={work.image}
-              alt={`${work.title}, ${work.year}`}
+            <ArtworkImage
+              work={work}
+              priority
+              alt={artworkAlt(work, t.techniqueLabel[work.technique])}
+              sizes="(min-width: 1024px) 900px, 100vw"
               className="max-h-[78vh] w-auto max-w-full object-contain"
             />
           </div>
@@ -56,7 +62,9 @@ export default function ArtworkPage() {
         <div>
           <p className="text-xs uppercase tracking-[0.2em] text-brass">{work.year}</p>
           <h1 className="mt-2 font-serif text-4xl leading-tight sm:text-5xl">{work.title}</h1>
-          <p className="mt-4 text-sm text-muted">{artist.name}</p>
+          <p className="mt-4 text-sm text-muted">
+            <Link to={lp("/o-artystce")} className="underline decoration-line underline-offset-4">{artist.name}</Link>
+          </p>
 
           <div className="mt-8 max-w-2xl">
             <h2 className="text-xs uppercase tracking-[0.18em] text-muted">{t.descriptionLabel}</h2>
@@ -87,14 +95,8 @@ export default function ArtworkPage() {
               </span>
             </Fact>
             <Fact label={t.price}>
-              {price ? (
-                <>
-                  {price}
-                  <span className="mt-1 block text-xs text-muted">{t.shipping}</span>
-                </>
-              ) : (
-                t.askPrice
-              )}
+              <PriceText usd={work.priceUsd} lang={lang} askLabel={t.askPrice} />
+              <PriceNote lang={lang} />
             </Fact>
             <Fact label={t.medium}>
               {t.techniqueLabel[work.technique]}
@@ -120,7 +122,7 @@ export default function ArtworkPage() {
           <p className="mt-4 text-xs text-muted">{t.prints}</p>
 
           <Link
-            to={`/kontakt?praca=${work.slug}`}
+            to={`${lp("/kontakt")}?praca=${work.slug}`}
             className="mt-6 flex h-12 items-center justify-center bg-ink px-4 text-sm text-paper"
           >
             {t.inquireThis}
@@ -128,7 +130,7 @@ export default function ArtworkPage() {
           <a
             href={work.sourceUrl}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="mt-3 flex h-12 items-center justify-center border border-ink px-4 text-sm"
           >
             {t.artmajeur}
@@ -141,7 +143,7 @@ export default function ArtworkPage() {
           <h2 className="font-serif text-3xl">{t.nearby}</h2>
           <div className="mt-8 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2">
             {nearby.map((item) => (
-              <ArtworkCard key={item.id} work={item} />
+              <ArtworkCard key={item.id} work={item} heading="h3" />
             ))}
           </div>
         </section>

@@ -2,9 +2,12 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { artworks, contact, getArtwork, sortArtworks } from "../data/catalog.js";
 import { useI18n } from "../i18n/useI18n.js";
+import { describePage } from "../seo/pages.js";
+import { usePageMeta } from "../seo/usePageMeta.js";
 
 export default function ContactPage() {
   const { lang, t } = useI18n();
+  usePageMeta(describePage({ page: "contact", lang }));
   const [params] = useSearchParams();
   const prefill = getArtwork(params.get("praca") || "");
   const ordered = useMemo(() => sortArtworks(artworks), []);
@@ -16,10 +19,6 @@ export default function ContactPage() {
   const [message, setMessage] = useState("");
   const [ready, setReady] = useState(null);
   const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    document.title = t.pageTitle.contact;
-  }, [t]);
 
   useEffect(() => {
     setSlug(prefill?.slug || "");

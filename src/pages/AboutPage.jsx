@@ -1,14 +1,13 @@
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { artist } from "../data/catalog.js";
-import { useI18n } from "../i18n/useI18n.js";
+import { useI18n, useLocalePath } from "../i18n/useI18n.js";
+import { describePage } from "../seo/pages.js";
+import { usePageMeta } from "../seo/usePageMeta.js";
 
 export default function AboutPage() {
   const { lang, t } = useI18n();
-
-  useEffect(() => {
-    document.title = t.pageTitle.about;
-  }, [t]);
+  const lp = useLocalePath();
+  usePageMeta(describePage({ page: "about", lang }));
 
   return (
     <div className="mx-auto grid max-w-6xl gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
@@ -26,7 +25,7 @@ export default function AboutPage() {
         </div>
         {t.bioTranslation && <p className="mt-6 text-sm text-muted">{t.bioTranslation}</p>}
         <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-          <Link to="/prace" className="inline-flex h-12 items-center justify-center bg-ink px-5 text-sm text-paper">
+          <Link to={lp("/prace")} className="inline-flex h-12 items-center justify-center bg-ink px-5 text-sm text-paper">
             {t.viewWorks}
           </Link>
           <a
