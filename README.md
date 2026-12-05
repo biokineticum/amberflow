@@ -1,12 +1,12 @@
 # AmberFlow
 
-**Marketing site for AmberFlow painting courses** (Jawiszowice) — React + Vite + Tailwind portfolio and contact form for Weronika Ambrożkiewicz-Mosler.
+Gallery site for paintings by **Weronika Ambrożkiewicz-Mosler** (Jawiszowice) — a storefront for originals, not a workshop.
 
 Live: [amberflow.vercel.app](https://amberflow.vercel.app)
 
 ## Stack
 
-- React 19, Vite, Tailwind CSS 4, lucide-react, Vercel Analytics
+- React 19, Vite, React Router, Tailwind CSS 4, Vercel Analytics
 
 ## Install & run
 
@@ -24,12 +24,14 @@ npm run build
 npm run preview
 ```
 
-Artwork images live under `public/images/`. Main UI: `src/App.jsx`.
+## Catalogue
 
----
+Artwork facts live in `src/data/catalog.js` (titles, year, medium, size, USD price, availability, the artist’s description). Images are in `public/images/artworks/`.
+
+To add a painting: append an object to `artworks` and put the file at the `image` path. Leave `priceUsd` as `null` when the price is unknown — the site then says “zapytaj o cenę”. Do not invent prices.
+
+Prices were taken from ArtMajeur on 5 December 2026 and include shipping, in USD. They move with the platform’s exchange rate.
 
 ## Author
 
-**Dariusz Mosler** (Biokineticum) — physiotherapy, biomechanics, sports science  
-🌐 [biokineticum.com](https://biokineticum.com) · 📰 [Substack](https://biokineticum.substack.com) · 𝕏 [@Biokineticum](https://x.com/Biokineticum)
-
+**Dariusz Mosler** (Biokineticum)
