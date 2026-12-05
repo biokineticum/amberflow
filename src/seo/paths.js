@@ -1,4 +1,14 @@
-export const SITE_URL = "https://amberflow.vercel.app";
+const DEFAULT_SITE_URL = "https://amberflow.vercel.app";
+
+function configuredSiteUrl() {
+  const fromVite = typeof import.meta.env !== "undefined" && import.meta.env
+    ? import.meta.env.VITE_SITE_URL
+    : "";
+  const fromNode = globalThis.process?.env?.VITE_SITE_URL;
+  return (fromVite || fromNode || DEFAULT_SITE_URL).trim().replace(/\/+$/, "");
+}
+
+export const SITE_URL = configuredSiteUrl();
 
 export function stripLocale(pathname) {
   if (pathname === "/en") return "/";

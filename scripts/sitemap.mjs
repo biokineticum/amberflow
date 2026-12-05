@@ -28,4 +28,10 @@ ${urls}
 `;
 
 fs.writeFileSync(new URL("../public/sitemap.xml", import.meta.url), xml);
+const robots = `User-agent: *
+Allow: /
+
+Sitemap: ${absoluteUrl("/sitemap.xml")}
+`;
+fs.writeFileSync(new URL("../public/robots.txt", import.meta.url), robots);
 console.log(`Sitemap: ${paths.length * 2} URLs`);

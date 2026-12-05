@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { artworks } from "../src/data/catalog.js";
 import { describePage, staticMain } from "../src/seo/pages.js";
-import { localizePath } from "../src/seo/paths.js";
+import { absoluteUrl, localizePath } from "../src/seo/paths.js";
 
 const dist = path.resolve("dist");
 const shell = fs.readFileSync(path.join(dist, "index.html"), "utf8");
@@ -20,11 +20,11 @@ function esc(value) {
 
 function pageHtml(lang, meta, body) {
   const bare = meta.noindex ? "/" : meta.path;
-  const pl = `https://amberflow.vercel.app${localizePath(bare, "pl") === "/" ? "/" : localizePath(bare, "pl")}`;
-  const en = `https://amberflow.vercel.app${localizePath(bare, "en")}`;
+  const pl = absoluteUrl(localizePath(bare, "pl"));
+  const en = absoluteUrl(localizePath(bare, "en"));
   const canonical = meta.noindex
-    ? "https://amberflow.vercel.app/404"
-    : `https://amberflow.vercel.app${localizePath(meta.path, lang) === "/" ? "/" : localizePath(meta.path, lang)}`;
+    ? absoluteUrl("/404")
+    : absoluteUrl(localizePath(meta.path, lang));
   const preload = meta.preload
     ? `<link rel="preload" as="image" href="${meta.preload}" type="image/avif" fetchpriority="high" />`
     : "";

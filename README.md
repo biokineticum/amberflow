@@ -32,7 +32,9 @@ To add a painting: append an object to `artworks` and put the file at the `image
 
 Prices in USD were taken from ArtMajeur on 5 December 2026 and include shipping. The site also shows an approximate złoty amount using the NBP table A mid rate stored in `src/data/exchange.js` (refreshed from the NBP API at build time when the API answers). The złoty figure is rounded to 10 PLN. The final price is confirmed on enquiry.
 
-`npm run build` also writes `public/sitemap.xml`, WebP and AVIF copies of the paintings, and prerendered HTML for every route so artwork pages are crawlable without a client-side router rewrite.
+`npm run build` also writes `public/sitemap.xml` and `public/robots.txt`, WebP and AVIF copies of the paintings, and prerendered HTML for every route. Vercel runs that same build (`vercel.json`) and serves the files as they are: a known path such as `/prace/birth-of-a-galaxy` is the prerendered page, and an unknown path returns `404.html`. There is no rewrite of every URL to `index.html`.
+
+Canonical, hreflang, Open Graph, Twitter, sitemap, robots and schema.org URLs all use one origin: `VITE_SITE_URL`, default `https://amberflow.vercel.app`. Set that variable in the environment when the site moves to another domain.
 
 ## Author
 
