@@ -3,7 +3,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { artworks } from "../src/data/catalog.js";
 import { describePage } from "../src/seo/pages.js";
-import { absoluteUrl, localizePath } from "../src/seo/paths.js";
+import { absoluteUrl, DEFAULT_SITE_URL, localizePath, SITE_URL } from "../src/seo/paths.js";
 
 const dist = path.resolve("dist");
 const shell = fs.readFileSync(path.join(dist, "index.html"), "utf8");
@@ -143,12 +143,15 @@ function assertPrerender() {
     for (const name of fs.readdirSync(dir)) {
       const full = path.join(dir, name);
       if (fs.statSync(full).isDirectory()) walk(full);
-      else if (name.endsWith(".html") || name.endsWith(".js") || name.endsWith(".css")) htmlFiles.push(full);
+      else if (/\.(html|js|css|xml|txt)$/.test(name)) htmlFiles.push(full);
     }
   };
   walk(dist);
   for (const file of htmlFiles) {
     const text = fs.readFileSync(file, "utf8");
+    if (text.includes("amberflow.vercel.app") || text.includes("__SITE_URL__")) {
+      fail(`retired origin in ${path.relative(dist, file)}`);
+    }
     if (text.includes("AW-980990648") || text.includes("fKYgCOTIl64c")) {
       fail(`Google Ads tag in ${path.relative(dist, file)}`);
     }
@@ -172,12 +175,27 @@ function assertPrerender() {
   if (!art.includes("Birth of a Galaxy")) fail("artwork page is missing the title");
   if ((gallery.match(/<img\b/g) || []).length < 10) fail("gallery is missing the artwork list images");
 
+  const origin = `${SITE_URL}/`;
+  if (!home.includes(`<link rel="canonical" href="${origin}"`)) fail("homepage canonical origin");
+  if (!home.includes(`hreflang="pl" href="${origin}"`)) fail("homepage hreflang pl");
+  if (!home.includes(`hreflang="en" href="${SITE_URL}/en"`)) fail("homepage hreflang en");
+  if (!home.includes(`hreflang="x-default" href="${origin}"`)) fail("homepage hreflang x-default");
+  if (!home.includes(`property="og:url" content="${origin}"`)) fail("homepage og:url");
+  if (!home.includes(`property="og:image" content="${SITE_URL}/images/`)) fail("homepage og:image");
+  if (!home.includes(`name="twitter:image" content="${SITE_URL}/images/`)) fail("homepage twitter:image");
+  if (!sitemap.includes(`<loc>${origin}</loc>`)) fail("sitemap loc origin");
+  if (!sitemap.includes(`hreflang="en" href="${SITE_URL}/en"`)) fail("sitemap hreflang");
+  if (!read("robots.txt").includes(`Sitemap: ${absoluteUrl("/sitemap.xml")}`)) fail("robots sitemap origin");
+
   const plGraph = jsonLd(art);
   const enGraph = jsonLd(artEn);
   assertProduct(plGraph, "PLN", fail);
   assertProduct(enGraph, "USD", fail);
   assertPerson(plGraph, "/o-artystce", fail);
   assertPerson(enGraph, "/en/o-artystce", fail);
+  assertJsonLdOrigin(plGraph, fail);
+  assertJsonLdOrigin(enGraph, fail);
+  assertHostRedirect(fail);
 
   if (!shipping.includes("ubezpiecz")) fail("shipping page copy");
   if (!returns.includes("14")) fail("returns page copy");
@@ -201,6 +219,45 @@ function walkNodes(node, visit) {
   }
   visit(node);
   for (const value of Object.values(node)) walkNodes(value, visit);
+}
+
+function assertJsonLdOrigin(graph, fail) {
+  const allowed = (value) =>
+    value.startsWith(`${SITE_URL}/`)
+    || value === "https://schema.org"
+    || value.startsWith("https://schema.org/")
+    || value.startsWith("https://www.artmajeur.com/")
+    || value.startsWith("https://www.instagram.com/");
+  walkNodes(graph, (node) => {
+    if (node["@id"] && !String(node["@id"]).startsWith(`${SITE_URL}/`)) {
+      fail(`JSON-LD @id should use ${SITE_URL}`);
+    }
+    for (const value of Object.values(node)) {
+      if (typeof value === "string" && value.startsWith("http") && !allowed(value)) {
+        fail(`JSON-LD URL is not on ${SITE_URL}: ${value}`);
+      }
+    }
+  });
+}
+
+function assertHostRedirect(fail) {
+  const config = JSON.parse(fs.readFileSync(path.resolve("vercel.json"), "utf8"));
+  const rules = config.redirects || [];
+  const rule = rules.find((item) =>
+    (item.has || []).some((cond) => cond.type === "host" && cond.value === "amberflow.vercel.app"),
+  );
+  if (!rule) fail("vercel.json is missing the amberflow.vercel.app host redirect");
+  if (rule.source !== "/:path*") fail("host redirect should keep the request path");
+  if (rule.destination !== `${DEFAULT_SITE_URL}/:path*`) {
+    fail(`host redirect should target ${DEFAULT_SITE_URL}/:path*`);
+  }
+  const status = rule.statusCode ?? (rule.permanent === false ? 307 : 308);
+  if (status !== 308 && status !== 301) fail(`host redirect should be 308 or 301, got ${status}`);
+  const unscoped = rules.some((item) =>
+    String(item.destination || "").startsWith(DEFAULT_SITE_URL)
+    && !(item.has || []).some((cond) => cond.type === "host"),
+  );
+  if (unscoped) fail("redirect to the production origin must be scoped by host");
 }
 
 function assertProduct(graph, currency, fail) {
