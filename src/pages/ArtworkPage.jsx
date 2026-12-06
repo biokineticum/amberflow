@@ -9,6 +9,7 @@ import {
   formatDimensions,
   getArtwork,
 } from "../data/catalog.js";
+import { imageSizes } from "../data/imageSources.js";
 import { useI18n, useLocalePath } from "../i18n/useI18n.js";
 import { describePage } from "../seo/pages.js";
 import { usePageMeta } from "../seo/usePageMeta.js";
@@ -51,7 +52,7 @@ export default function ArtworkPage() {
               work={work}
               priority
               alt={artworkAlt(work, t.techniqueLabel[work.technique])}
-              sizes="(min-width: 1024px) 900px, 100vw"
+              sizes={imageSizes.detail}
               className="max-h-[78vh] w-auto max-w-full object-contain"
             />
           </div>

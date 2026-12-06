@@ -103,8 +103,8 @@ export default function GalleryPage() {
         <p className="mt-16 text-center text-muted">{t.empty}</p>
       ) : (
         <div className="mt-8 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((work) => (
-            <ArtworkCard key={work.id} work={work} />
+          {filtered.map((work, index) => (
+            <ArtworkCard key={work.id} work={work} priority={index === 0} />
           ))}
         </div>
       )}

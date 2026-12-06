@@ -1,9 +1,17 @@
-import { artist, artworks, contact, formatDimensions, getArtwork, heroSlug } from "../data/catalog.js";
-import { priceDisclaimer } from "../data/exchange.js";
+import { policies } from "../content/policies.js";
+import { artist, artworks, contact, formatDimensions, getArtwork, heroSlug, sortArtworks } from "../data/catalog.js";
+import { usdToPln } from "../data/exchange.js";
+import { imageSizes, lcpPreload } from "../data/imageSources.js";
 import { absoluteUrl, localizePath } from "./paths.js";
 import { formatQuotedPrice } from "./prices.js";
 
 const HERO_IMAGE = "/images/artworks/19211785.jpg";
+
+const POLICY_PATH = {
+  shipping: "/wysylka",
+  returns: "/zwroty",
+  privacy: "/polityka-prywatnosci",
+};
 
 function clip(text, max = 160) {
   const clean = text.replace(/\s+/g, " ").trim();
@@ -33,21 +41,34 @@ function technique(work, lang) {
   return labels[lang][work.technique] || work.medium;
 }
 
-function person() {
+function postalAddress() {
+  return {
+    "@type": "PostalAddress",
+    streetAddress: contact.streetAddress,
+    postalCode: contact.postalCode,
+    addressLocality: contact.locality,
+    addressCountry: contact.country,
+  };
+}
+
+function person(lang) {
   return {
     "@type": "Person",
+    "@id": `${absoluteUrl("/")}#weronika`,
     name: artist.name,
     birthDate: String(artist.born),
     nationality: "Polish",
-    url: artist.artmajeur,
+    url: absoluteUrl(localizePath("/o-artystce", lang)),
+    sameAs: [artist.artmajeur, contact.instagram],
     homeLocation: {
       "@type": "Place",
       name: "Jawiszowice, Poland",
+      address: postalAddress(),
     },
   };
 }
 
-function galleryNode() {
+function galleryNode(lang) {
   return {
     "@type": ["ArtGallery", "LocalBusiness"],
     "@id": `${absoluteUrl("/")}#gallery`,
@@ -56,17 +77,42 @@ function galleryNode() {
     image: absoluteUrl(HERO_IMAGE),
     email: contact.email,
     telephone: "+48531199868",
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "ul. Osiedle Paderewskiego 14",
-      addressLocality: "Jawiszowice",
-      addressCountry: "PL",
-    },
-    founder: person(),
+    address: postalAddress(),
+    founder: person(lang),
   };
 }
 
-function offerFor(work) {
+function offerMoney(work, lang) {
+  if (work.priceUsd == null) return null;
+  // Polish pages lead with the rounded złoty amount. English pages lead with USD.
+  if (lang === "pl") return { priceCurrency: "PLN", price: String(usdToPln(work.priceUsd)) };
+  return { priceCurrency: "USD", price: work.priceUsd.toFixed(2) };
+}
+
+function returnPolicy(lang) {
+  return {
+    "@type": "MerchantReturnPolicy",
+    applicableCountry: "PL",
+    returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+    merchantReturnDays: 14,
+    returnMethod: "https://schema.org/ReturnByMail",
+    returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
+    merchantReturnLink: absoluteUrl(localizePath("/zwroty", lang)),
+  };
+}
+
+function shippingDetails(lang) {
+  return {
+    "@type": "OfferShippingDetails",
+    shippingDestination: {
+      "@type": "DefinedRegion",
+      addressCountry: "PL",
+    },
+    shippingSettingsLink: absoluteUrl(localizePath("/wysylka", lang)),
+  };
+}
+
+function offerFor(work, lang) {
   const availability = {
     available: "https://schema.org/InStock",
     sold: "https://schema.org/SoldOut",
@@ -74,13 +120,25 @@ function offerFor(work) {
   }[work.availability];
   const offer = {
     "@type": "Offer",
-    url: absoluteUrl(`/prace/${work.slug}`),
+    url: absoluteUrl(localizePath(`/prace/${work.slug}`, lang)),
     availability,
+    itemCondition: "https://schema.org/NewCondition",
+    image: absoluteUrl(work.image),
     seller: { "@id": `${absoluteUrl("/")}#gallery` },
-    priceCurrency: "USD",
+    hasMerchantReturnPolicy: returnPolicy(lang),
+    shippingDetails: shippingDetails(lang),
   };
-  if (work.priceUsd != null) offer.price = work.priceUsd;
+  const money = offerMoney(work, lang);
+  if (money) Object.assign(offer, money);
   return offer;
+}
+
+function artworkDescription(work, lang) {
+  if (work.description) return work.description.replace(/\s+/g, " ").trim();
+  const parts = [work.title, String(work.year), technique(work, lang), formatDimensions(work, lang)];
+  const price = formatQuotedPrice(work.priceUsd, lang);
+  if (price) parts.push(price);
+  return parts.join(", ");
 }
 
 function artworkNode(work, lang) {
@@ -91,17 +149,52 @@ function artworkNode(work, lang) {
     artMedium: work.medium,
     dateCreated: String(work.year),
     image: absoluteUrl(work.image),
-    creator: person(),
-    url: absoluteUrl(`/prace/${work.slug}`),
-    offers: offerFor(work),
+    description: artworkDescription(work, lang),
+    creator: person(lang),
+    url: absoluteUrl(localizePath(`/prace/${work.slug}`, lang)),
+    offers: offerFor(work, lang),
   };
-  if (work.description) node.description = clip(work.description, 300);
   if (work.heightCm && work.widthCm) {
     node.height = { "@type": "QuantitativeValue", value: work.heightCm, unitCode: "CMT" };
     node.width = { "@type": "QuantitativeValue", value: work.widthCm, unitCode: "CMT" };
   }
   node.inLanguage = lang === "pl" ? "pl-PL" : "en-US";
   return node;
+}
+
+function productNode(work, lang) {
+  return {
+    "@type": "Product",
+    "@id": `${absoluteUrl(localizePath(`/prace/${work.slug}`, lang))}#product`,
+    name: work.title,
+    image: absoluteUrl(work.image),
+    description: artworkDescription(work, lang),
+    sku: work.id,
+    brand: { "@type": "Brand", name: "AmberFlow" },
+    category: work.medium,
+    offers: offerFor(work, lang),
+  };
+}
+
+function policyFields(page, lang) {
+  const path = POLICY_PATH[page];
+  if (!path) return null;
+  const copy = policies[lang][page];
+  return {
+    path,
+    title: copy.metaTitle,
+    description: copy.metaDescription,
+    extra: [
+      {
+        "@type": "WebPage",
+        "@id": `${absoluteUrl(localizePath(path, lang))}#webpage`,
+        url: absoluteUrl(localizePath(path, lang)),
+        name: copy.title,
+        isPartOf: { "@id": `${absoluteUrl("/")}#gallery` },
+        inLanguage: lang === "pl" ? "pl-PL" : "en-US",
+      },
+    ],
+  };
 }
 
 export function describePage({ page, lang, work, slug }) {
@@ -111,7 +204,7 @@ export function describePage({ page, lang, work, slug }) {
   const image = copy.image || HERO_IMAGE;
   const jsonLd = {
     "@context": "https://schema.org",
-    "@graph": [galleryNode(), ...(copy.extra || [])],
+    "@graph": [galleryNode(lang), ...(copy.extra || [])],
   };
   return {
     title: copy.title,
@@ -125,19 +218,24 @@ export function describePage({ page, lang, work, slug }) {
 }
 
 function plCopy(page, work) {
+  const policy = policyFields(page, "pl");
+  if (policy) return policy;
   if (page === "artwork" && work) {
     const price = formatQuotedPrice(work.priceUsd, "pl") || "cena na zapytanie";
     return {
       path: `/prace/${work.slug}`,
       image: work.image,
+      preload: lcpPreload(work, imageSizes.detail),
       title: `${work.title} (${work.year}) — obraz na sprzedaż | AmberFlow`,
       description: `${work.title}, ${work.year}, ${technique(work, "pl")}, ${formatDimensions(work, "pl")}. ${price}. Obraz olejny Weroniki Ambrożkiewicz-Mosler, malarstwo współczesne, Jawiszowice.`,
-      extra: [artworkNode(work, "pl"), breadcrumb(work, "pl")],
+      extra: [artworkNode(work, "pl"), productNode(work, "pl"), breadcrumb(work, "pl")],
     };
   }
   if (page === "gallery") {
+    const first = sortArtworks(artworks)[0];
     return {
       path: "/prace",
+      preload: lcpPreload(first, imageSizes.card),
       title: "Obrazy na sprzedaż — malarstwo współczesne | AmberFlow",
       description: "Obrazy olejne na sprzedaż Weroniki Ambrożkiewicz-Mosler. Malarstwo współczesne z Jawiszowic: technika, wymiary, cena w złotych i w USD, dostępność.",
     };
@@ -147,14 +245,14 @@ function plCopy(page, work) {
       path: "/o-artystce",
       title: "Weronika Ambrożkiewicz-Mosler — malarka współczesna | AmberFlow",
       description: "Weronika Ambrożkiewicz-Mosler, ur. 1988, malarka olejna z Jawiszowic. Szkoła sztuk pięknych w Katowicach. Malarstwo współczesne na sprzedaż w galerii AmberFlow.",
-      extra: [person()],
+      extra: [person("pl")],
     };
   }
   if (page === "contact") {
     return {
       path: "/kontakt",
       title: "Kup obraz — kontakt, Jawiszowice | AmberFlow",
-      description: "Zapytanie o zakup obrazu Weroniki Ambrożkiewicz-Mosler. AmberFlow, Jawiszowice, ul. Osiedle Paderewskiego 14. amberflow@proton.me, 531 199 868.",
+      description: `Zakup obrazu u Weroniki Ambrożkiewicz-Mosler. Pracownia: ${contact.address}. ${contact.email}.`,
     };
   }
   if (page === "notfound") {
@@ -169,26 +267,31 @@ function plCopy(page, work) {
   return {
     path: "/",
     image: hero.image,
-    preload: hero.image.replace(/\.jpg$/, ".avif"),
+    preload: lcpPreload(hero, imageSizes.hero),
     title: "Obrazy na sprzedaż — Weronika Ambrożkiewicz-Mosler | AmberFlow",
     description: "Malarstwo współczesne Weroniki Ambrożkiewicz-Mosler. Obrazy olejne na sprzedaż z pracowni w Jawiszowicach. Oryginały, ceny w złotych i w USD.",
   };
 }
 
 function enCopy(page, work) {
+  const policy = policyFields(page, "en");
+  if (policy) return policy;
   if (page === "artwork" && work) {
     const price = formatQuotedPrice(work.priceUsd, "en") || "price on request";
     return {
       path: `/prace/${work.slug}`,
       image: work.image,
+      preload: lcpPreload(work, imageSizes.detail),
       title: `${work.title} (${work.year}) — painting for sale | AmberFlow`,
       description: `${work.title}, ${work.year}, ${technique(work, "en")}, ${formatDimensions(work, "en")}. ${price}. Contemporary oil painting by Weronika Ambrożkiewicz-Mosler, Jawiszowice.`,
-      extra: [artworkNode(work, "en"), breadcrumb(work, "en")],
+      extra: [artworkNode(work, "en"), productNode(work, "en"), breadcrumb(work, "en")],
     };
   }
   if (page === "gallery") {
+    const first = sortArtworks(artworks)[0];
     return {
       path: "/prace",
+      preload: lcpPreload(first, imageSizes.card),
       title: "Paintings for sale — contemporary art | AmberFlow",
       description: "Oil paintings for sale by Weronika Ambrożkiewicz-Mosler. Contemporary painting from Jawiszowice: medium, size, USD and PLN prices, availability.",
     };
@@ -198,14 +301,14 @@ function enCopy(page, work) {
       path: "/o-artystce",
       title: "Weronika Ambrożkiewicz-Mosler — contemporary painter | AmberFlow",
       description: "Weronika Ambrożkiewicz-Mosler, born 1988, oil painter in Jawiszowice, Poland. Contemporary paintings for sale at AmberFlow.",
-      extra: [person()],
+      extra: [person("en")],
     };
   }
   if (page === "contact") {
     return {
       path: "/kontakt",
       title: "Buy a painting — contact | AmberFlow",
-      description: "Enquire about a painting by Weronika Ambrożkiewicz-Mosler. AmberFlow, Jawiszowice, Poland. amberflow@proton.me.",
+      description: `Enquire about a painting by Weronika Ambrożkiewicz-Mosler. Studio: ${contact.address}, Poland.`,
     };
   }
   if (page === "notfound") {
@@ -220,7 +323,7 @@ function enCopy(page, work) {
   return {
     path: "/",
     image: hero.image,
-    preload: hero.image.replace(/\.jpg$/, ".avif"),
+    preload: lcpPreload(hero, imageSizes.hero),
     title: "Paintings for sale — Weronika Ambrożkiewicz-Mosler | AmberFlow",
     description: "Contemporary oil paintings by Weronika Ambrożkiewicz-Mosler, for sale from her studio in Jawiszowice, Poland. Prices in USD and Polish złoty.",
   };
@@ -238,38 +341,3 @@ function breadcrumb(work, lang) {
     ],
   };
 }
-
-export function staticMain({ page, lang, work }) {
-  const meta = describePage({ page, lang, work });
-  const href = (path) => localizePath(path, lang);
-  const esc = (value) => String(value)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-  if (page === "artwork" && work) {
-    const price = formatQuotedPrice(work.priceUsd, lang) || (lang === "pl" ? "Zapytaj o cenę" : "Ask for the price");
-    return `<article><p><a href="${href("/prace")}">${lang === "pl" ? "Obrazy na sprzedaż" : "Paintings for sale"}</a></p><h1>${esc(work.title)}</h1><p>${esc(artist.name)}, ${work.year}. ${esc(technique(work, lang))}. ${esc(formatDimensions(work, lang))}.</p><p>${esc(price)}</p><p>${esc(priceDisclaimer(lang))}</p>${work.description ? `<p>${esc(work.description)}</p>` : ""}<p><a href="${href(`/kontakt`)}?praca=${esc(work.slug)}">${lang === "pl" ? "Zapytaj o ten obraz" : "Enquire about this painting"}</a> · <a href="${esc(work.sourceUrl)}">ArtMajeur</a></p></article>`;
-  }
-  if (page === "gallery") {
-    const items = artworks.map((item) => {
-      const price = formatQuotedPrice(item.priceUsd, lang) || (lang === "pl" ? "Zapytaj o cenę" : "Ask for the price");
-      return `<li><a href="${href(`/prace/${item.slug}`)}">${esc(item.title)}</a> — ${esc(price)}</li>`;
-    }).join("");
-    return `<article><h1>${lang === "pl" ? "Obrazy na sprzedaż" : "Paintings for sale"}</h1><p>${esc(meta.description)}</p><p>${esc(priceDisclaimer(lang))}</p><ul>${items}</ul></article>`;
-  }
-  if (page === "about") {
-    return `<article><h1>${esc(artist.name)}</h1><p>${esc(meta.description)}</p><p><a href="${href("/prace")}">${lang === "pl" ? "Zobacz obrazy" : "See the paintings"}</a></p></article>`;
-  }
-  if (page === "contact") {
-    return `<article><h1>${lang === "pl" ? "Kontakt i zakup" : "Contact and purchase"}</h1><p>${esc(meta.description)}</p><p>${esc(contact.address)} · <a href="mailto:${contact.email}">${contact.email}</a> · ${contact.phone}</p></article>`;
-  }
-  if (page === "notfound") {
-    return `<article><h1>${lang === "pl" ? "Nie znaleziono strony" : "Page not found"}</h1><p><a href="${href("/prace")}">${lang === "pl" ? "Obrazy na sprzedaż" : "Paintings for sale"}</a></p></article>`;
-  }
-  const hero = getArtwork(heroSlug);
-  const price = formatQuotedPrice(hero.priceUsd, lang);
-  return `<article><p>${lang === "pl" ? "Malarstwo współczesne · Jawiszowice" : "Contemporary painting · Jawiszowice"}</p><h1>${esc(artist.name)}</h1><p>${esc(meta.description)}</p><p><a href="${href(`/prace/${hero.slug}`)}">${esc(hero.title)}</a> — ${esc(price)}</p><p><a href="${href("/prace")}">${lang === "pl" ? "Wszystkie obrazy na sprzedaż" : "All paintings for sale"}</a> · <a href="${href("/o-artystce")}">${lang === "pl" ? "O artystce" : "The artist"}</a> · <a href="${href("/kontakt")}">${lang === "pl" ? "Kontakt" : "Contact"}</a></p></article>`;
-}
-
-export { priceDisclaimer };

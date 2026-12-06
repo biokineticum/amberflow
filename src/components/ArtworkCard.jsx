@@ -1,11 +1,12 @@
 import { Link } from "react-router-dom";
 import { formatDimensions } from "../data/catalog.js";
+import { imageSizes } from "../data/imageSources.js";
 import { useI18n, useLocalePath } from "../i18n/useI18n.js";
 import { artworkAlt } from "./artworkAlt.js";
 import ArtworkImage from "./ArtworkImage.jsx";
 import { PriceText } from "./Price.jsx";
 
-export default function ArtworkCard({ work, heading = "h2" }) {
+export default function ArtworkCard({ work, heading = "h2", priority = false }) {
   const { lang, t } = useI18n();
   const lp = useLocalePath();
   const Title = heading;
@@ -16,8 +17,9 @@ export default function ArtworkCard({ work, heading = "h2" }) {
         <div className="bg-paper-deep">
           <ArtworkImage
             work={work}
+            priority={priority}
             alt={artworkAlt(work, t.techniqueLabel[work.technique])}
-            sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
+            sizes={imageSizes.card}
             className="h-auto w-full transition duration-500 group-hover:opacity-95"
           />
         </div>

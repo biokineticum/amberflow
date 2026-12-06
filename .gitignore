@@ -10,6 +10,11 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+.ssr
+public/images/artworks/*-640.avif
+public/images/artworks/*-640.webp
+public/images/artworks/*-960.avif
+public/images/artworks/*-960.webp
 *.local
 
 # Editor directories and files

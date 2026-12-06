@@ -11,6 +11,7 @@ import {
   getArtwork,
   heroSlug,
 } from "../data/catalog.js";
+import { imageSizes } from "../data/imageSources.js";
 import { useI18n, useLocalePath } from "../i18n/useI18n.js";
 import { describePage } from "../seo/pages.js";
 import { usePageMeta } from "../seo/usePageMeta.js";
@@ -32,7 +33,7 @@ export default function HomePage() {
               work={hero}
               priority
               alt={artworkAlt(hero, t.techniqueLabel[hero.technique])}
-              sizes="(min-width: 1024px) 640px, 100vw"
+              sizes={imageSizes.hero}
               className="h-auto w-full"
             />
           </div>

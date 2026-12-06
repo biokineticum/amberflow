@@ -49,6 +49,42 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://amberflow.vercel.app/kontakt" />
   </url>
   <url>
+    <loc>https://amberflow.vercel.app/wysylka</loc>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://amberflow.vercel.app/wysylka" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://amberflow.vercel.app/en/wysylka" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://amberflow.vercel.app/wysylka" />
+  </url>
+  <url>
+    <loc>https://amberflow.vercel.app/en/wysylka</loc>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://amberflow.vercel.app/wysylka" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://amberflow.vercel.app/en/wysylka" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://amberflow.vercel.app/wysylka" />
+  </url>
+  <url>
+    <loc>https://amberflow.vercel.app/zwroty</loc>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://amberflow.vercel.app/zwroty" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://amberflow.vercel.app/en/zwroty" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://amberflow.vercel.app/zwroty" />
+  </url>
+  <url>
+    <loc>https://amberflow.vercel.app/en/zwroty</loc>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://amberflow.vercel.app/zwroty" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://amberflow.vercel.app/en/zwroty" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://amberflow.vercel.app/zwroty" />
+  </url>
+  <url>
+    <loc>https://amberflow.vercel.app/polityka-prywatnosci</loc>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://amberflow.vercel.app/polityka-prywatnosci" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://amberflow.vercel.app/en/polityka-prywatnosci" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://amberflow.vercel.app/polityka-prywatnosci" />
+  </url>
+  <url>
+    <loc>https://amberflow.vercel.app/en/polityka-prywatnosci</loc>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://amberflow.vercel.app/polityka-prywatnosci" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://amberflow.vercel.app/en/polityka-prywatnosci" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://amberflow.vercel.app/polityka-prywatnosci" />
+  </url>
+  <url>
     <loc>https://amberflow.vercel.app/prace/boom</loc>
     <xhtml:link rel="alternate" hreflang="pl" href="https://amberflow.vercel.app/prace/boom" />
     <xhtml:link rel="alternate" hreflang="en" href="https://amberflow.vercel.app/en/prace/boom" />

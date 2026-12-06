@@ -1,14 +1,18 @@
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { useConsent } from "../consent/useConsent.js";
 import { artworks, contact, getArtwork, sortArtworks } from "../data/catalog.js";
-import { useI18n } from "../i18n/useI18n.js";
+import { useI18n, useLocalePath } from "../i18n/useI18n.js";
 import { describePage } from "../seo/pages.js";
 import { usePageMeta } from "../seo/usePageMeta.js";
 
 export default function ContactPage() {
   const { lang, t } = useI18n();
+  const lp = useLocalePath();
+  const { choice } = useConsent();
   usePageMeta(describePage({ page: "contact", lang }));
   const [params] = useSearchParams();
+  const [showMap, setShowMap] = useState(false);
   const prefill = getArtwork(params.get("praca") || "");
   const ordered = useMemo(() => sortArtworks(artworks), []);
 
@@ -65,6 +69,13 @@ export default function ContactPage() {
       <div>
         <h1 className="font-serif text-5xl">{t.contactTitle}</h1>
         <p className="mt-4 max-w-xl leading-relaxed text-ink/80">{t.contactLead}</p>
+        <p className="mt-4 text-sm">
+          <Link to={lp("/wysylka")} className="underline decoration-line underline-offset-4">{t.legal.shipping}</Link>
+          <span className="px-2 text-muted" aria-hidden="true">·</span>
+          <Link to={lp("/zwroty")} className="underline decoration-line underline-offset-4">{t.legal.returns}</Link>
+          <span className="px-2 text-muted" aria-hidden="true">·</span>
+          <Link to={lp("/polityka-prywatnosci")} className="underline decoration-line underline-offset-4">{t.legal.privacy}</Link>
+        </p>
 
         <form onSubmit={compose} className="mt-8 space-y-4">
           <Field label={t.formName} required>
@@ -129,13 +140,24 @@ export default function ContactPage() {
           </a>
         </div>
         <div className="aspect-[4/3] overflow-hidden border border-line">
-          <iframe
-            title={contact.address}
-            src={mapSrc}
-            className="h-full w-full"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
+          {choice === "accepted" || showMap ? (
+            <iframe
+              title={contact.address}
+              src={mapSrc}
+              className="h-full w-full"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          ) : (
+            <div className="grid h-full place-items-center bg-paper-deep p-6 text-center">
+              <div>
+                <p className="text-sm leading-relaxed text-muted">{t.mapNote}</p>
+                <button type="button" className="mt-4 h-11 border border-ink px-4 text-sm" onClick={() => setShowMap(true)}>
+                  {t.showMap}
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </aside>
     </div>
