@@ -2,7 +2,7 @@
 
 Gallery site for paintings by **Weronika Ambrożkiewicz-Mosler** (Jawiszowice) — a storefront for originals, not a workshop.
 
-Live: [amberflow.vercel.app](https://amberflow.vercel.app)
+Live: [www.amberflow.pl](https://www.amberflow.pl)
 
 ## Stack
 
@@ -34,7 +34,7 @@ Prices in USD were taken from ArtMajeur on 5 December 2026 and include shipping.
 
 `npm run build` also writes `public/sitemap.xml` and `public/robots.txt`, WebP and AVIF copies of the paintings, and prerendered HTML for every route. Vercel runs that same build (`vercel.json`) and serves the files as they are: a known path such as `/prace/birth-of-a-galaxy` is the prerendered page, and an unknown path returns `404.html`. There is no rewrite of every URL to `index.html`.
 
-Canonical, hreflang, Open Graph, Twitter, sitemap, robots and schema.org URLs all use one origin: `VITE_SITE_URL`, default `https://amberflow.vercel.app`. Set that variable in the environment when the site moves to another domain.
+Canonical, hreflang, Open Graph, Twitter, sitemap, robots and schema.org URLs all use one origin: `VITE_SITE_URL`, default `https://www.amberflow.pl`. `vercel.json` sends a 308 from `amberflow.vercel.app` to the same path on that origin, and only when the request host is the Vercel domain.
 
 ## Author
 

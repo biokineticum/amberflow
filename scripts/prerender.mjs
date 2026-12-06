@@ -3,10 +3,16 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { artworks } from "../src/data/catalog.js";
 import { describePage } from "../src/seo/pages.js";
-import { absoluteUrl, localizePath } from "../src/seo/paths.js";
+import { absoluteUrl, localizePath, SITE_URL } from "../src/seo/paths.js";
 
 const dist = path.resolve("dist");
 const shell = fs.readFileSync(path.join(dist, "index.html"), "utf8");
+if (shell.includes("amberflow.vercel.app") || shell.includes("__SITE_URL__")) {
+  throw new Error("Vite index.html still has the old origin or an unreplaced __SITE_URL__ token");
+}
+if (!shell.includes(`${SITE_URL}/`)) {
+  throw new Error(`Vite index.html is missing the canonical origin ${SITE_URL}`);
+}
 const cssAndPreload = [...shell.matchAll(/<link rel="(?:stylesheet|modulepreload)"[^>]*>/g)]
   .map((match) => match[0])
   .join("\n    ");
@@ -133,22 +139,26 @@ function assertPrerender() {
   const privacy = read("polityka-prywatnosci/index.html");
   const gallery = read("prace/index.html");
   const sitemap = read("sitemap.xml");
+  const robots = read("robots.txt");
 
   const fail = (message) => {
     throw new Error(`Prerender check failed: ${message}`);
   };
 
-  const htmlFiles = [];
+  const textFiles = [];
   const walk = (dir) => {
     for (const name of fs.readdirSync(dir)) {
       const full = path.join(dir, name);
       if (fs.statSync(full).isDirectory()) walk(full);
-      else if (name.endsWith(".html") || name.endsWith(".js") || name.endsWith(".css")) htmlFiles.push(full);
+      else if (/\.(html|js|css|xml|txt|svg|json)$/.test(name)) textFiles.push(full);
     }
   };
   walk(dist);
-  for (const file of htmlFiles) {
+  for (const file of textFiles) {
     const text = fs.readFileSync(file, "utf8");
+    if (text.includes("amberflow.vercel.app") || text.includes("__SITE_URL__")) {
+      fail(`old origin in ${path.relative(dist, file)}`);
+    }
     if (text.includes("AW-980990648") || text.includes("fKYgCOTIl64c")) {
       fail(`Google Ads tag in ${path.relative(dist, file)}`);
     }
@@ -164,6 +174,17 @@ function assertPrerender() {
     }
   }
 
+  if (!home.includes(`<link rel="canonical" href="${SITE_URL}/" />`)) fail("homepage canonical origin");
+  if (!home.includes(`<link rel="alternate" hreflang="pl" href="${SITE_URL}/" />`)) fail("homepage hreflang pl");
+  if (!home.includes(`<link rel="alternate" hreflang="en" href="${SITE_URL}/en" />`)) fail("homepage hreflang en");
+  if (!home.includes(`<link rel="alternate" hreflang="x-default" href="${SITE_URL}/" />`)) fail("homepage hreflang x-default");
+  if (!home.includes(`<meta property="og:url" content="${SITE_URL}/" />`)) fail("homepage og:url");
+  if (!home.includes(`<meta property="og:image" content="${SITE_URL}/`)) fail("homepage og:image");
+  if (!home.includes(`<meta name="twitter:image" content="${SITE_URL}/`)) fail("homepage twitter:image");
+  if (!sitemap.includes(`${SITE_URL}/`)) fail("sitemap origin");
+  if (!robots.includes(`Sitemap: ${SITE_URL}/sitemap.xml`)) fail("robots sitemap origin");
+  assertSiteUrls(jsonLd(home), fail);
+
   if ((home.match(/<img\b/g) || []).length < 2) fail("homepage is missing artwork images");
   if (!home.includes("Birth of a Galaxy")) fail("homepage is missing the hero title");
   if (!home.includes("15/1") || !home.includes("32-626")) fail("homepage is missing the studio address");
@@ -178,6 +199,8 @@ function assertPrerender() {
   assertProduct(enGraph, "USD", fail);
   assertPerson(plGraph, "/o-artystce", fail);
   assertPerson(enGraph, "/en/o-artystce", fail);
+  assertSiteUrls(plGraph, fail);
+  assertSiteUrls(enGraph, fail);
 
   if (!shipping.includes("ubezpiecz")) fail("shipping page copy");
   if (!returns.includes("14")) fail("returns page copy");
@@ -211,9 +234,25 @@ function assertProduct(graph, currency, fail) {
     const offer = node.offers;
     if (!offer || offer.priceCurrency !== currency) fail(`Product offer currency should be ${currency}`);
     if (!offer.availability || !offer.image) fail("Product offer is missing availability or image");
-    if (!String(node.image || "").includes("/images/")) fail("Product is missing an image");
+    if (!String(offer.url || "").startsWith(`${SITE_URL}/`)) fail("Product offer url origin");
+    if (!String(offer.image || "").startsWith(`${SITE_URL}/`)) fail("Product offer image origin");
+    if (!String(node.image || "").startsWith(`${SITE_URL}/`)) fail("Product image origin");
   });
   if (!found) fail("missing Product");
+}
+
+function assertSiteUrls(graph, fail) {
+  const externalUrl = /^https:\/\/(schema\.org(?:\/|$)|www\.artmajeur\.com\/|www\.instagram\.com\/)/;
+  walkNodes(graph, (node) => {
+    for (const [key, value] of Object.entries(node)) {
+      if (typeof value !== "string" || !value.startsWith("http")) continue;
+      if (value.includes("amberflow.vercel.app")) fail(`old origin in JSON-LD ${key}`);
+      if (externalUrl.test(value)) continue;
+      if (value !== SITE_URL && !value.startsWith(`${SITE_URL}/`)) {
+        fail(`JSON-LD ${key} is outside ${SITE_URL}: ${value}`);
+      }
+    }
+  });
 }
 
 function assertPerson(graph, artistPath, fail) {
@@ -221,6 +260,7 @@ function assertPerson(graph, artistPath, fail) {
   walkNodes(graph, (node) => {
     if (node["@type"] !== "Person") return;
     found = true;
+    if (!String(node.url || "").startsWith(`${SITE_URL}/`)) fail(`Person.url should use ${SITE_URL}`);
     if (!String(node.url || "").endsWith(artistPath)) fail(`Person.url should end with ${artistPath}`);
     const same = node.sameAs || [];
     if (!same.some((url) => String(url).includes("artmajeur.com"))) fail("Person.sameAs should include ArtMajeur");

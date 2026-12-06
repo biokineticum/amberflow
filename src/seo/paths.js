@@ -1,11 +1,11 @@
-const DEFAULT_SITE_URL = "https://amberflow.vercel.app";
+import { resolveSiteUrl } from "./siteUrl.js";
 
 function configuredSiteUrl() {
   const fromVite = typeof import.meta.env !== "undefined" && import.meta.env
     ? import.meta.env.VITE_SITE_URL
     : "";
   const fromNode = globalThis.process?.env?.VITE_SITE_URL;
-  return (fromVite || fromNode || DEFAULT_SITE_URL).trim().replace(/\/+$/, "");
+  return resolveSiteUrl(fromVite || fromNode);
 }
 
 export const SITE_URL = configuredSiteUrl();
