@@ -32,7 +32,7 @@ export const policies = {
           heading: "Koszt i czas",
           paragraphs: [
             "Koszt zależy od wymiarów i kraju. Podajemy go w odpowiedzi na zapytanie, razem z orientacyjnym czasem, i czekamy na Twoją zgodę przed płatnością. Przygotowanie paczki trwa zwykle kilka dni roboczych, a potem liczy się czas kuriera: w Polsce krócej, za granicą dłużej. Nie obiecujemy jednego terminu dla wszystkich krajów.",
-            "Kwota w USD przy obrazie to cena z ArtMajeur, z wysyłką wliczoną tam. Przy zakupie z pracowni kuriera liczymy osobno, chyba że w odpowiedzi napiszemy inaczej. Kwota w złotych na stronie jest przybliżeniem kursu NBP i nie zastępuje tej wyceny.",
+            "Kwota w USD przy obrazie to cena z ArtMajeur, z wysyłką wliczoną tam. Przy zakupie z pracowni kuriera liczymy osobno, chyba że w odpowiedzi napiszemy inaczej. Kwota w złotych na stronie to cena pokazana na ArtMajeur i nie zastępuje tej wyceny.",
           ],
         },
         {
@@ -179,7 +179,7 @@ export const policies = {
           heading: "Cost and time",
           paragraphs: [
             "The cost depends on size and country. We quote it, with a rough timing, in reply to your enquiry, and we wait for your go-ahead before any payment. Packing usually takes a few business days, then the courier’s own transit: shorter inside Poland, longer abroad. There is no single delivery promise for every country.",
-            "The USD amount on a painting is the ArtMajeur price, with ArtMajeur shipping included there. Buying from the studio, the courier is quoted separately unless the reply says otherwise. The złoty figure on the site is an approximate NBP conversion and is not that quote.",
+            "The USD amount on a painting is the ArtMajeur price, with ArtMajeur shipping included there. Buying from the studio, the courier is quoted separately unless the reply says otherwise. The złoty figure on the site is the price shown on ArtMajeur and is not that quote.",
           ],
         },
         {

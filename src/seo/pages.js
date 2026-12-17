@@ -1,6 +1,5 @@
 import { policies } from "../content/policies.js";
 import { artist, artworks, contact, formatDimensions, getArtwork, heroSlug, sortArtworks } from "../data/catalog.js";
-import { usdToPln } from "../data/exchange.js";
 import { imageSizes, lcpPreload } from "../data/imageSources.js";
 import { absoluteUrl, localizePath } from "./paths.js";
 import { formatQuotedPrice } from "./prices.js";
@@ -84,8 +83,8 @@ function galleryNode(lang) {
 
 function offerMoney(work, lang) {
   if (work.priceUsd == null) return null;
-  // Polish pages lead with the rounded złoty amount. English pages lead with USD.
-  if (lang === "pl") return { priceCurrency: "PLN", price: String(usdToPln(work.priceUsd)) };
+  // Polish pages lead with the złoty price shown on ArtMajeur. English pages lead with USD.
+  if (lang === "pl" && work.pricePln != null) return { priceCurrency: "PLN", price: work.pricePln.toFixed(2) };
   return { priceCurrency: "USD", price: work.priceUsd.toFixed(2) };
 }
 
@@ -136,7 +135,7 @@ function offerFor(work, lang) {
 function artworkDescription(work, lang) {
   if (work.description) return work.description.replace(/\s+/g, " ").trim();
   const parts = [work.title, String(work.year), technique(work, lang), formatDimensions(work, lang)];
-  const price = formatQuotedPrice(work.priceUsd, lang);
+  const price = formatQuotedPrice(work, lang);
   if (price) parts.push(price);
   return parts.join(", ");
 }
@@ -221,7 +220,7 @@ function plCopy(page, work) {
   const policy = policyFields(page, "pl");
   if (policy) return policy;
   if (page === "artwork" && work) {
-    const price = formatQuotedPrice(work.priceUsd, "pl") || "cena na zapytanie";
+    const price = formatQuotedPrice(work, "pl") || "cena na zapytanie";
     return {
       path: `/prace/${work.slug}`,
       image: work.image,
@@ -277,7 +276,7 @@ function enCopy(page, work) {
   const policy = policyFields(page, "en");
   if (policy) return policy;
   if (page === "artwork" && work) {
-    const price = formatQuotedPrice(work.priceUsd, "en") || "price on request";
+    const price = formatQuotedPrice(work, "en") || "price on request";
     return {
       path: `/prace/${work.slug}`,
       image: work.image,
