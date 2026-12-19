@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useConsent } from "../consent/useConsent.js";
-import { artworks, contact, getArtwork, sortArtworks } from "../data/catalog.js";
+import { artist, artworks, contact, getArtwork, sortArtworks } from "../data/catalog.js";
 import { useI18n, useLocalePath } from "../i18n/useI18n.js";
 import { describePage } from "../seo/pages.js";
 import { usePageMeta } from "../seo/usePageMeta.js";
@@ -137,6 +137,14 @@ export default function ContactPage() {
             rel="noreferrer"
           >
             {t.artmajeurBuy}
+          </a>
+          <a
+            className="mt-2 block text-sm underline underline-offset-4"
+            href={artist.artfinder}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {t.artfinderBuy}
           </a>
         </div>
         <div className="aspect-[4/3] overflow-hidden border border-line">

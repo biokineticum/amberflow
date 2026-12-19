@@ -13,7 +13,7 @@ export const policies = {
           heading: "Skąd wysyłamy",
           paragraphs: [
             "Pracownia: ul. Osiedle Paderewskiego 15/1, 32-626 Jawiszowice, Polska. Wysyłamy w Polsce i za granicę.",
-            "Ta strona dotyczy zakupu bezpośrednio z pracowni. Kupno na ArtMajeur odbywa się na zasadach ArtMajeur.",
+            "Ta strona dotyczy zakupu bezpośrednio z pracowni. Kupno na ArtMajeur lub Artfinder odbywa się na zasadach tych serwisów.",
           ],
         },
         {
@@ -56,7 +56,7 @@ export const policies = {
           heading: "14 dni dla konsumenta w UE",
           paragraphs: [
             "Jeśli kupujesz jako konsument w Unii Europejskiej, możesz odstąpić od umowy zawartej na odległość w ciągu 14 dni, bez podawania przyczyny. Termin liczy się od dnia otrzymania obrazu. Podstawa to ustawa o prawach konsumenta.",
-            "Zakup na ArtMajeur rządzi się zasadami ArtMajeur. Poniżej jest zakup bezpośrednio z pracowni.",
+            "Zakup na ArtMajeur lub Artfinder rządzi się zasadami tych serwisów. Poniżej jest zakup bezpośrednio z pracowni.",
           ],
         },
         {
@@ -126,7 +126,7 @@ export const policies = {
           heading: "Hosting i mapa",
           paragraphs: [
             "Strona jest hostowana na Vercel. Przy wejściu serwer widzi techniczny log połączenia (adres IP, przeglądarka, czas). Służy to dostarczeniu strony i bezpieczeństwu (art. 6 ust. 1 lit. f RODO). Nie prowadzimy własnego archiwum tych logów.",
-            "Mapa na stronie kontaktu ładuje Google Maps dopiero po kliknięciu albo po zgodzie na analitykę. Linki do ArtMajeur i Instagrama prowadzą poza tę stronę, na ich zasadach.",
+            "Mapa na stronie kontaktu ładuje Google Maps dopiero po kliknięciu albo po zgodzie na analitykę. Linki do ArtMajeur, Artfinder i Instagrama prowadzą poza tę stronę, na ich zasadach.",
           ],
         },
         {
@@ -160,7 +160,7 @@ export const policies = {
           heading: "Where we ship from",
           paragraphs: [
             "Studio: ul. Osiedle Paderewskiego 15/1, 32-626 Jawiszowice, Poland. We ship inside Poland and abroad.",
-            "This page is for buying from the studio directly. A purchase on ArtMajeur follows ArtMajeur’s own terms.",
+            "This page is for buying from the studio directly. A purchase on ArtMajeur or Artfinder follows that platform’s own terms.",
           ],
         },
         {
@@ -203,7 +203,7 @@ export const policies = {
           heading: "14 days for EU consumers",
           paragraphs: [
             "If you buy as a consumer in the European Union, you may withdraw from a distance contract within 14 days, without giving a reason. The period runs from the day you receive the painting. The right comes from the EU consumer rules as applied in Poland (the Polish Consumer Rights Act).",
-            "A purchase on ArtMajeur follows ArtMajeur’s terms. What follows is a purchase from the studio.",
+            "A purchase on ArtMajeur or Artfinder follows that platform’s terms. What follows is a purchase from the studio.",
           ],
         },
         {
@@ -273,7 +273,7 @@ export const policies = {
           heading: "Hosting and the map",
           paragraphs: [
             "The site is hosted on Vercel. A visit produces a technical connection log (IP address, browser, time) so the page can be served and kept secure (GDPR Article 6(1)(f)). We do not keep our own archive of those logs.",
-            "The map on the contact page loads Google Maps only after you click, or after you accept analytics. Links to ArtMajeur and Instagram leave this site and follow their policies.",
+            "The map on the contact page loads Google Maps only after you click, or after you accept analytics. Links to ArtMajeur, Artfinder and Instagram leave this site and follow their policies.",
           ],
         },
         {
