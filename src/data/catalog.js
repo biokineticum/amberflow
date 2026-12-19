@@ -31,6 +31,8 @@
  * w public/images/artworks/. Pola: id, slug, title, year, medium, technique,
  * heightIn, widthIn, heightCm, widthCm, priceUsd, availability, saleNote,
  * themes, condition, description, image, sourceUrl.
+ * Opcjonalnie: artfinderUrl — adres opublikowanej karty pracy na Artfinder.
+ * Dopisuj go tylko po sprawdzeniu, że karta działa (HTTP 200).
  *
  * technique: oil-linen | oil-canvas | oil-cardboard | oil-acrylic-cardboard
  *            | oil-charcoal-cardboard | oil-wood
@@ -65,6 +67,7 @@ export const artist = {
     "Da Vinci",
   ],
   artmajeur: "https://www.artmajeur.com/weronika-ambrozkiewicz-mosler",
+  artfinder: "https://www.artfinder.com/artist/weronika-ambrozkiewicz-mosler/",
   collected: "2026-12-05",
 };
 
@@ -115,6 +118,7 @@ export const artworks = [
     image: "/images/artworks/19294453.jpg",
     sourceUrl:
       "https://www.artmajeur.com/weronika-ambrozkiewicz-mosler/en/artworks/19294453/boom",
+    artfinderUrl: "https://www.artfinder.com/product/boom-023d9/",
   },
   {
     id: "19276711",
@@ -137,6 +141,7 @@ export const artworks = [
     image: "/images/artworks/19276711.jpg",
     sourceUrl:
       "https://www.artmajeur.com/weronika-ambrozkiewicz-mosler/en/artworks/19276711/coquettish-lilac",
+    artfinderUrl: "https://www.artfinder.com/product/coquettish-lilac/",
   },
   {
     id: "19256701",
@@ -159,6 +164,7 @@ export const artworks = [
     image: "/images/artworks/19256701.jpg",
     sourceUrl:
       "https://www.artmajeur.com/weronika-ambrozkiewicz-mosler/en/artworks/19256701/blue-hair",
+    artfinderUrl: "https://www.artfinder.com/product/blue-hair-9344e/",
   },
   {
     id: "19256599",
@@ -181,6 +187,7 @@ export const artworks = [
     image: "/images/artworks/19256599.jpg",
     sourceUrl:
       "https://www.artmajeur.com/weronika-ambrozkiewicz-mosler/en/artworks/19256599/the-door-in-the-ruins",
+    artfinderUrl: "https://www.artfinder.com/product/the-door-in-the-ruins/",
   },
   {
     id: "19253353",
@@ -203,6 +210,7 @@ export const artworks = [
     image: "/images/artworks/19253353.jpg",
     sourceUrl:
       "https://www.artmajeur.com/weronika-ambrozkiewicz-mosler/en/artworks/19253353/prawda-czasow-prawda-ekranu",
+    artfinderUrl: "https://www.artfinder.com/product/prawda-czasow-prawda-ekranu/",
   },
   {
     id: "19253140",
@@ -225,6 +233,7 @@ export const artworks = [
     image: "/images/artworks/19253140.jpg",
     sourceUrl:
       "https://www.artmajeur.com/weronika-ambrozkiewicz-mosler/en/artworks/19253140/the-edge-of-time",
+    artfinderUrl: "https://www.artfinder.com/product/the-edge-of-time/",
   },
   {
     id: "19243477",
@@ -247,6 +256,7 @@ export const artworks = [
     image: "/images/artworks/19243477.jpg",
     sourceUrl:
       "https://www.artmajeur.com/weronika-ambrozkiewicz-mosler/en/artworks/19243477/a-toast-to-the-sky",
+    artfinderUrl: "https://www.artfinder.com/product/a-toast-to-the-sky/",
   },
   {
     id: "19242217",
@@ -269,6 +279,7 @@ export const artworks = [
     image: "/images/artworks/19242217.jpg",
     sourceUrl:
       "https://www.artmajeur.com/weronika-ambrozkiewicz-mosler/en/artworks/19242217/solitude-with-glass",
+    artfinderUrl: "https://www.artfinder.com/product/solitude-with-glass/",
   },
   {
     id: "19229989",
@@ -291,6 +302,7 @@ export const artworks = [
     image: "/images/artworks/19229989.jpg",
     sourceUrl:
       "https://www.artmajeur.com/weronika-ambrozkiewicz-mosler/en/artworks/19229989/filizanki-i-perly-cups-and-pearls",
+    artfinderUrl: "https://www.artfinder.com/product/filizanki-i-pery-cups-and-pearls/",
   },
   {
     id: "19227511",
@@ -335,6 +347,7 @@ export const artworks = [
     image: "/images/artworks/19225075.jpg",
     sourceUrl:
       "https://www.artmajeur.com/weronika-ambrozkiewicz-mosler/en/artworks/19225075/lake-of-the-last-sunset",
+    artfinderUrl: "https://www.artfinder.com/product/lake-of-the-last-sunset/",
   },
   {
     id: "19224976",
@@ -423,6 +436,7 @@ export const artworks = [
     image: "/images/artworks/19211785.jpg",
     sourceUrl:
       "https://www.artmajeur.com/weronika-ambrozkiewicz-mosler/en/artworks/19211785/birth-of-a-galaxy",
+    artfinderUrl: "https://www.artfinder.com/product/birth-of-a-galaxy/",
   },
   {
     id: "19211722",
@@ -467,6 +481,7 @@ export const artworks = [
     image: "/images/artworks/19211461.jpg",
     sourceUrl:
       "https://www.artmajeur.com/weronika-ambrozkiewicz-mosler/en/artworks/19211461/ephemeral-silence-blue-silence",
+    artfinderUrl: "https://www.artfinder.com/product/ephemeral-silence-blue-silence/",
   },
   {
     id: "19184707",
@@ -489,6 +504,7 @@ export const artworks = [
     image: "/images/artworks/19184707.jpg",
     sourceUrl:
       "https://www.artmajeur.com/weronika-ambrozkiewicz-mosler/en/artworks/19184707/eating-wings-to-keep-me-tamed",
+    artfinderUrl: "https://www.artfinder.com/product/eating-wings-to-keep-me-tamed/",
   },
   {
     id: "19184515",
@@ -510,6 +526,7 @@ export const artworks = [
     image: "/images/artworks/19184515.jpg",
     sourceUrl:
       "https://www.artmajeur.com/weronika-ambrozkiewicz-mosler/en/artworks/19184515/czekajac-na-koniec-oblicze-obojetnosci",
+    artfinderUrl: "https://www.artfinder.com/product/czekajac-na-koniec-oblicze-obojetnosci/",
   },
   {
     id: "19184467",
@@ -531,6 +548,7 @@ export const artworks = [
     image: "/images/artworks/19184467.jpg",
     sourceUrl:
       "https://www.artmajeur.com/weronika-ambrozkiewicz-mosler/en/artworks/19184467/neurokrople",
+    artfinderUrl: "https://www.artfinder.com/product/neurokrople/",
   },
   {
     id: "19184395",
@@ -553,6 +571,7 @@ export const artworks = [
     image: "/images/artworks/19184395.jpg",
     sourceUrl:
       "https://www.artmajeur.com/weronika-ambrozkiewicz-mosler/en/artworks/19184395/pan-i-wladca-czerwonej-sceny-still-life-with-the-cat",
+    artfinderUrl: "https://www.artfinder.com/product/still-life-with-the-cat/",
   },
   {
     id: "19184155",
@@ -575,6 +594,7 @@ export const artworks = [
     image: "/images/artworks/19184155.jpg",
     sourceUrl:
       "https://www.artmajeur.com/weronika-ambrozkiewicz-mosler/en/artworks/19184155/dama-z-rudym-towarzyszem-lady-with-chillout",
+    artfinderUrl: "https://www.artfinder.com/product/dama-z-rudym-towarzyszem-lady-with-chillout/",
   },
   {
     id: "19292272",

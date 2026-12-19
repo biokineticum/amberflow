@@ -242,7 +242,7 @@ function assertProduct(graph, currency, fail) {
 }
 
 function assertSiteUrls(graph, fail) {
-  const externalUrl = /^https:\/\/(schema\.org(?:\/|$)|www\.artmajeur\.com\/|www\.instagram\.com\/)/;
+  const externalUrl = /^https:\/\/(schema\.org(?:\/|$)|www\.artmajeur\.com\/|www\.artfinder\.com\/|www\.instagram\.com\/)/;
   walkNodes(graph, (node) => {
     for (const [key, value] of Object.entries(node)) {
       if (typeof value !== "string" || !value.startsWith("http")) continue;
@@ -264,6 +264,7 @@ function assertPerson(graph, artistPath, fail) {
     if (!String(node.url || "").endsWith(artistPath)) fail(`Person.url should end with ${artistPath}`);
     const same = node.sameAs || [];
     if (!same.some((url) => String(url).includes("artmajeur.com"))) fail("Person.sameAs should include ArtMajeur");
+    if (!same.some((url) => String(url).includes("artfinder.com"))) fail("Person.sameAs should include Artfinder");
     if (same.some((url) => /tiktok/i.test(String(url)))) fail("Person.sameAs still includes TikTok");
   });
   if (!found) fail("missing Person");

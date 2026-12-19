@@ -136,6 +136,16 @@ export default function ArtworkPage() {
           >
             {t.artmajeur}
           </a>
+          {work.artfinderUrl && (
+            <a
+              href={work.artfinderUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 flex h-12 items-center justify-center border border-ink px-4 text-sm"
+            >
+              {t.artfinder}
+            </a>
+          )}
         </aside>
       </div>
 

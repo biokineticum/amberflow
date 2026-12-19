@@ -59,7 +59,7 @@ function person(lang) {
     birthDate: String(artist.born),
     nationality: "Polish",
     url: absoluteUrl(localizePath("/o-artystce", lang)),
-    sameAs: [artist.artmajeur, contact.instagram],
+    sameAs: [artist.artmajeur, artist.artfinder, contact.instagram],
     homeLocation: {
       "@type": "Place",
       name: "Jawiszowice, Poland",

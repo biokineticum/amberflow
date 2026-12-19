@@ -150,6 +150,9 @@ export default function Layout() {
             <a className="mt-3 block underline decoration-line underline-offset-4" href={artist.artmajeur} target="_blank" rel="noreferrer">
               ArtMajeur
             </a>
+            <a className="mt-2 block underline decoration-line underline-offset-4" href={artist.artfinder} target="_blank" rel="noreferrer">
+              Artfinder
+            </a>
             <a className="mt-2 block underline decoration-line underline-offset-4" href={contact.instagram} target="_blank" rel="noreferrer">
               Instagram
             </a>

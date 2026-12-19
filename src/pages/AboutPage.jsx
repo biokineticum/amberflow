@@ -36,6 +36,14 @@ export default function AboutPage() {
           >
             {t.artmajeurBuy}
           </a>
+          <a
+            href={artist.artfinder}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex h-12 items-center justify-center border border-ink px-5 text-sm"
+          >
+            {t.artfinderBuy}
+          </a>
         </div>
       </article>
 
