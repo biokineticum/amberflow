@@ -9,6 +9,10 @@ import {
   formatDimensions,
   getArtwork,
 } from "../data/catalog.js";
+import {
+  artworkDescriptionText,
+  isTranslatedDescription,
+} from "../data/descriptionsEn.js";
 import { imageSizes } from "../data/imageSources.js";
 import { useI18n, useLocalePath } from "../i18n/useI18n.js";
 import { describePage } from "../seo/pages.js";
@@ -71,8 +75,12 @@ export default function ArtworkPage() {
             <h2 className="text-xs uppercase tracking-[0.18em] text-muted">{t.descriptionLabel}</h2>
             {work.description ? (
               <>
-                <p className="mt-3 whitespace-pre-line leading-relaxed text-ink/90">{work.description}</p>
-                <p className="mt-3 text-xs text-muted">{t.descriptionNote}</p>
+                <p className="mt-3 whitespace-pre-line leading-relaxed text-ink/90">
+                  {artworkDescriptionText(work, lang)}
+                </p>
+                <p className="mt-3 text-xs text-muted">
+                  {isTranslatedDescription(work, lang) ? t.descriptionNoteTranslated : t.descriptionNote}
+                </p>
               </>
             ) : (
               <p className="mt-3 text-muted">{t.noDescription}</p>

@@ -13,17 +13,22 @@ const paths = [
   ...artworks.map((work) => `/prace/${work.slug}`),
 ];
 
+// Date of the build that generated the sitemap (YYYY-MM-DD).
+const lastmod = new Date().toISOString().slice(0, 10);
+
 const urls = paths.map((bare) => {
   const pl = absoluteUrl(localizePath(bare, "pl"));
   const en = absoluteUrl(localizePath(bare, "en"));
   return `  <url>
     <loc>${pl}</loc>
+    <lastmod>${lastmod}</lastmod>
     <xhtml:link rel="alternate" hreflang="pl" href="${pl}" />
     <xhtml:link rel="alternate" hreflang="en" href="${en}" />
     <xhtml:link rel="alternate" hreflang="x-default" href="${pl}" />
   </url>
   <url>
     <loc>${en}</loc>
+    <lastmod>${lastmod}</lastmod>
     <xhtml:link rel="alternate" hreflang="pl" href="${pl}" />
     <xhtml:link rel="alternate" hreflang="en" href="${en}" />
     <xhtml:link rel="alternate" hreflang="x-default" href="${pl}" />

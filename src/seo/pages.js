@@ -2,6 +2,7 @@ import { policies } from "../content/policies.js";
 import { artist, artworks, contact, formatDimensions, getArtwork, heroSlug, sortArtworks } from "../data/catalog.js";
 import { usdToPln } from "../data/exchange.js";
 import { imageSizes, lcpPreload } from "../data/imageSources.js";
+import { artworkDescriptionText } from "../data/descriptionsEn.js";
 import { absoluteUrl, localizePath } from "./paths.js";
 import { formatQuotedPrice } from "./prices.js";
 
@@ -134,7 +135,8 @@ function offerFor(work, lang) {
 }
 
 function artworkDescription(work, lang) {
-  if (work.description) return work.description.replace(/\s+/g, " ").trim();
+  const text = artworkDescriptionText(work, lang);
+  if (text) return text.replace(/\s+/g, " ").trim();
   const parts = [work.title, String(work.year), technique(work, lang), formatDimensions(work, lang)];
   const price = formatQuotedPrice(work.priceUsd, lang);
   if (price) parts.push(price);

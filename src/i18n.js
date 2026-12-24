@@ -221,6 +221,7 @@ export const strings = {
     noDescription: "The artist did not publish a description of this work on ArtMajeur.",
     descriptionLabel: "Artist’s description",
     descriptionNote: "Quoted from the ArtMajeur page, in the original language.",
+    descriptionNoteTranslated: "English translation of the description published by the artist on ArtMajeur.",
     year: "Year",
     medium: "Technique",
     mediumOriginal: "As listed on ArtMajeur",
