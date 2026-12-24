@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import ArtworkCard from "../components/ArtworkCard.jsx";
 import { PriceNote } from "../components/Price.jsx";
 import { artworks, sortArtworks, techniqueKeys, themeKeys } from "../data/catalog.js";
+import { descriptionsEn } from "../data/descriptionsEn.js";
 import { useI18n } from "../i18n/useI18n.js";
 import { describePage } from "../seo/pages.js";
 import { usePageMeta } from "../seo/usePageMeta.js";
@@ -35,7 +36,7 @@ export default function GalleryPage() {
       return (
         work.title.toLowerCase().includes(needle) ||
         String(work.year).includes(needle) ||
-        (work.description || "").toLowerCase().includes(needle)
+        `${work.description || ""} ${descriptionsEn[work.slug] || ""}`.toLowerCase().includes(needle)
       );
     });
     return sortArtworks(list);
