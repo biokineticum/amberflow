@@ -130,7 +130,10 @@ function offerFor(work, lang) {
     shippingDetails: shippingDetails(lang),
   };
   const money = offerMoney(work, lang);
-  if (money) Object.assign(offer, money);
+  // Google requires price and priceCurrency on every Offer; sold or
+  // on-request works have no price, so they get no Offer at all.
+  if (!money) return null;
+  Object.assign(offer, money);
   return offer;
 }
 
@@ -154,8 +157,9 @@ function artworkNode(work, lang) {
     description: artworkDescription(work, lang),
     creator: person(lang),
     url: absoluteUrl(localizePath(`/prace/${work.slug}`, lang)),
-    offers: offerFor(work, lang),
   };
+  const artworkOffer = offerFor(work, lang);
+  if (artworkOffer) node.offers = artworkOffer;
   if (work.heightCm && work.widthCm) {
     node.height = { "@type": "QuantitativeValue", value: work.heightCm, unitCode: "CMT" };
     node.width = { "@type": "QuantitativeValue", value: work.widthCm, unitCode: "CMT" };
@@ -165,6 +169,10 @@ function artworkNode(work, lang) {
 }
 
 function productNode(work, lang) {
+  const offers = offerFor(work, lang);
+  // A Product without an offer, review or rating is invalid for Google's
+  // product snippets, so unpriced works are described only as VisualArtwork.
+  if (!offers) return null;
   return {
     "@type": "Product",
     "@id": `${absoluteUrl(localizePath(`/prace/${work.slug}`, lang))}#product`,
@@ -174,7 +182,7 @@ function productNode(work, lang) {
     sku: work.id,
     brand: { "@type": "Brand", name: "AmberFlow" },
     category: work.medium,
-    offers: offerFor(work, lang),
+    offers,
   };
 }
 
@@ -230,7 +238,7 @@ function plCopy(page, work) {
       preload: lcpPreload(work, imageSizes.detail),
       title: `${work.title} (${work.year}) — obraz na sprzedaż | AmberFlow`,
       description: `${work.title}, ${work.year}, ${technique(work, "pl")}, ${formatDimensions(work, "pl")}. ${price}. Obraz olejny Weroniki Ambrożkiewicz-Mosler, malarstwo współczesne, Jawiszowice.`,
-      extra: [artworkNode(work, "pl"), productNode(work, "pl"), breadcrumb(work, "pl")],
+      extra: [artworkNode(work, "pl"), productNode(work, "pl"), breadcrumb(work, "pl")].filter(Boolean),
     };
   }
   if (page === "gallery") {
@@ -286,7 +294,7 @@ function enCopy(page, work) {
       preload: lcpPreload(work, imageSizes.detail),
       title: `${work.title} (${work.year}) — painting for sale | AmberFlow`,
       description: `${work.title}, ${work.year}, ${technique(work, "en")}, ${formatDimensions(work, "en")}. ${price}. Contemporary oil painting by Weronika Ambrożkiewicz-Mosler, Jawiszowice.`,
-      extra: [artworkNode(work, "en"), productNode(work, "en"), breadcrumb(work, "en")],
+      extra: [artworkNode(work, "en"), productNode(work, "en"), breadcrumb(work, "en")].filter(Boolean),
     };
   }
   if (page === "gallery") {

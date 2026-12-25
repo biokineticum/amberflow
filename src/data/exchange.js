@@ -9,9 +9,9 @@
 export const nbpUsd = {
   source: "https://api.nbp.pl/api/exchangerates/rates/a/usd/",
   table: "A",
-  no: "236/A/NBP/2026",
-  date: "2026-12-04",
-  mid: 4.1175,
+  no: "249/A/NBP/2026",
+  date: "2026-12-23",
+  mid: 4.1542,
 };
 
 const ROUND_TO_PLN = 10;
