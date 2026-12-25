@@ -34,7 +34,7 @@ export default function ArtworkCard({ work, heading = "h2", priority = false }) 
             <p className="mt-0.5 text-xs text-muted">{formatDimensions(work, lang)}</p>
           </div>
           <div className="shrink-0 text-right">
-            <p className="text-sm">{PriceText({ usd: work.priceUsd, lang, askLabel: t.askPrice })}</p>
+            <p className="text-sm">{PriceText({ work, lang, askLabel: t.askPrice })}</p>
             <p
               className={`mt-1 text-[0.68rem] uppercase tracking-[0.16em] ${
                 work.availability === "available"

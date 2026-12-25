@@ -104,7 +104,7 @@ export default function ArtworkPage() {
               </span>
             </Fact>
             <Fact label={t.price}>
-              <PriceText usd={work.priceUsd} lang={lang} askLabel={t.askPrice} />
+              <PriceText work={work} lang={lang} askLabel={t.askPrice} />
               <PriceNote lang={lang} />
             </Fact>
             <Fact label={t.medium}>

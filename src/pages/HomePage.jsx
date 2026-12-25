@@ -49,7 +49,7 @@ export default function HomePage() {
                 {t.techniqueLabel[hero.technique]}
               </p>
               <p className="mt-3 text-sm">
-                <PriceText usd={hero.priceUsd} lang={lang} askLabel={t.askPrice} />
+                <PriceText work={hero} lang={lang} askLabel={t.askPrice} />
                 <span className="ml-2 text-xs uppercase tracking-[0.14em] text-pine">
                   {t.availabilityLabel[hero.availability]}
                 </span>
