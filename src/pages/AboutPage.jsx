@@ -4,14 +4,42 @@ import { useI18n, useLocalePath } from "../i18n/useI18n.js";
 import { describePage } from "../seo/pages.js";
 import { usePageMeta } from "../seo/usePageMeta.js";
 
+const portrait = artist.portrait;
+const portraitSizes = "288px";
+
 export default function AboutPage() {
   const { lang, t } = useI18n();
   const lp = useLocalePath();
   usePageMeta(describePage({ page: "about", lang }));
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
-      <article>
+    <div className="mx-auto grid max-w-6xl gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:grid-rows-[auto_1fr] lg:gap-y-8">
+      <figure className="order-first mx-auto w-full max-w-[18rem] lg:order-none lg:col-start-2 lg:row-start-1">
+        <picture className="block">
+          <source
+            type="image/avif"
+            srcSet={`${portrait.src.replace(".jpg", `-${portrait.smallSize}.avif`)} ${portrait.smallSize}w, ${portrait.src.replace(".jpg", ".avif")} ${portrait.size}w`}
+            sizes={portraitSizes}
+          />
+          <source
+            type="image/webp"
+            srcSet={`${portrait.src.replace(".jpg", `-${portrait.smallSize}.webp`)} ${portrait.smallSize}w, ${portrait.src.replace(".jpg", ".webp")} ${portrait.size}w`}
+            sizes={portraitSizes}
+          />
+          <img
+            src={portrait.src}
+            alt={t.portraitAlt}
+            width={portrait.size}
+            height={portrait.size}
+            sizes={portraitSizes}
+            fetchPriority="high"
+            decoding="async"
+            className="aspect-square w-full border border-line object-cover"
+          />
+        </picture>
+      </figure>
+
+      <article className="lg:col-start-1 lg:row-span-2 lg:row-start-1">
         <p className="text-xs uppercase tracking-[0.22em] text-brass">{artist.location}</p>
         <h1 className="mt-3 font-serif text-5xl leading-tight">{artist.name}</h1>
         <blockquote className="mt-8 border-l border-brass pl-5">
@@ -47,7 +75,7 @@ export default function AboutPage() {
         </div>
       </article>
 
-      <aside className="h-fit border border-line p-5 text-sm lg:sticky lg:top-24">
+      <aside className="h-fit border border-line p-5 text-sm lg:sticky lg:top-24 lg:col-start-2 lg:row-start-2">
         <h2 className="text-xs uppercase tracking-[0.18em] text-muted">{t.facts}</h2>
         <dl className="mt-4 space-y-4">
           <div>

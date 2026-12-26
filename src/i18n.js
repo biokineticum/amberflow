@@ -65,6 +65,7 @@ export const strings = {
     notFoundTitle: "Nie znaleziono strony",
     notFoundLead: "Ten adres nie prowadzi do strony galerii. Zobacz obrazy na sprzedaż.",
     aboutTitle: "O artystce",
+    portraitAlt: "Weronika Ambrożkiewicz-Mosler — portret artystki",
     bioTranslation: "Tłumaczenie prezentacji opublikowanej po angielsku na ArtMajeur.",
     bio: [
       "Nazywam się Weronika Ambrożkiewicz-Mosler. Jestem chemiczką i malarką olejną z małego miasta w Polsce. Po ukończeniu Ogólnokształcącej Szkoły Sztuk Pięknych im. Józefa Pankiewicza w Katowicach, w trakcie doktoratu z chemii, samodzielnie rozwijałam technikę malarską, łącząc artystyczną wrażliwość z naukową precyzją.",
@@ -242,6 +243,7 @@ export const strings = {
     notFoundTitle: "Page not found",
     notFoundLead: "This address is not in the gallery. See the paintings for sale.",
     aboutTitle: "The artist",
+    portraitAlt: "Weronika Ambrożkiewicz-Mosler — artist portrait",
     bioTranslation: "As published on the ArtMajeur profile.",
     bio: [
       "My name is Weronika Ambrożkiewicz- Mosler. I am a chemist and an oil painter from small town in Poland. After completing the Art High School at the Józef Pankiewicz State School of Fine Arts in Katowice (junior high and high school), during my PhD in chemistry, I developed my painting technique independently, blending artistic sensitivity with scientific precision.",

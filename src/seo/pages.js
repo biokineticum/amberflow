@@ -60,6 +60,7 @@ function person(lang) {
     birthDate: String(artist.born),
     nationality: "Polish",
     url: absoluteUrl(localizePath("/o-artystce", lang)),
+    image: absoluteUrl(artist.portrait.src),
     sameAs: [artist.artmajeur, artist.artfinder, contact.instagram],
     homeLocation: {
       "@type": "Place",

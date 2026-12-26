@@ -47,6 +47,11 @@ export const artist = {
   born: 1988,
   nationality: "Poland",
   location: "Jawiszowice",
+  portrait: {
+    src: "/images/weronika-portrait.jpg",
+    size: 720,
+    smallSize: 360,
+  },
   quote:
     "I am part of that domain which ever seeks the good, yet ever does the ill.",
   education: {
